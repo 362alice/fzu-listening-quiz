@@ -1,0 +1,5694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英语听力选择题刷题</title>
+  <script>
+    try {
+      const s = JSON.parse(localStorage.getItem("listening_quiz_state_v1") || "{}");
+      if (s && s.darkMode) document.documentElement.setAttribute("data-theme", "dark");
+    } catch {}
+  </script>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+  --topbar-bg: rgba(255, 255, 255, 0.94);
+  --segmented-bg: #f1f5f9;
+  --badge-type-bg: #f1f5f9;
+  --q-num-bg: #f1f5f9;
+  --toggle-off-bg: #cbd5e1;
+  --track-bg: #e2e8f0;
+  --border: #e2e8f0;
+  --border-soft: #f1f5f9;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --sep-color: #cbd5e1;
+  --hint-color: #94a3b8;
+  --dot-idle-bg: #e2e8f0;
+  --dot-idle-border: #cbd5e1;
+  --modal-backdrop: rgba(15, 23, 42, 0.42);
+
+  --primary: #3b5bdb;
+  --primary-hover: #2f4ac7;
+  --primary-soft: #edf2ff;
+  --primary-border: #bac8ff;
+
+  --ok: #15803d;
+  --ok-text-strong: #14532d;
+  --ok-bg: #ecfdf5;
+  --ok-border: #86efac;
+
+  --err: #b91c1c;
+  --err-text-strong: #7f1d1d;
+  --err-bg: #fef2f2;
+  --err-border: #fca5a5;
+
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-border: #fcd34d;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-soft: #172033;
+  --topbar-bg: rgba(15, 23, 42, 0.92);
+  --segmented-bg: #0f172a;
+  --badge-type-bg: #293548;
+  --q-num-bg: #293548;
+  --toggle-off-bg: #475569;
+  --track-bg: #334155;
+  --border: #334155;
+  --border-soft: #263244;
+  --border-strong: #475569;
+  --text: #e2e8f0;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --sep-color: #475569;
+  --hint-color: #64748b;
+  --dot-idle-bg: #334155;
+  --dot-idle-border: #475569;
+  --modal-backdrop: rgba(2, 6, 23, 0.68);
+
+  --primary: #748ffc;
+  --primary-hover: #91a7ff;
+  --primary-soft: rgba(116, 143, 252, 0.14);
+  --primary-border: rgba(116, 143, 252, 0.42);
+
+  --ok: #4ade80;
+  --ok-text-strong: #dcfce7;
+  --ok-bg: rgba(34, 197, 94, 0.14);
+  --ok-border: rgba(74, 222, 128, 0.45);
+
+  --err: #f87171;
+  --err-text-strong: #fee2e2;
+  --err-bg: rgba(239, 68, 68, 0.14);
+  --err-border: rgba(248, 113, 113, 0.45);
+
+  --warn: #fbbf24;
+  --warn-bg: rgba(245, 158, 11, 0.14);
+  --warn-border: rgba(251, 191, 36, 0.42);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ============ Top Header ============ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.topbar-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 12px 28px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.meta-pill {
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Segmented Mode Switch */
+.segmented {
+  display: inline-flex;
+  background: var(--segmented-bg);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.seg-btn:hover {
+  color: var(--text);
+}
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.unit-select {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.unit-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* Toggle Switch */
+.toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-wrap input {
+  display: none;
+}
+
+.toggle-track {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--toggle-off-bg);
+  transition: background 0.18s ease;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  transition: transform 0.18s ease;
+}
+
+.toggle-wrap input:checked + .toggle-track {
+  background: var(--ok);
+}
+
+.toggle-wrap input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(15px);
+}
+
+.toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-subtle {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.btn-subtle:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  height: 40px;
+  padding: 0 20px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-nav {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+  height: 40px;
+  padding: 0 18px;
+}
+
+.btn-nav:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn-theme {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.btn-theme:hover {
+  border-color: var(--primary-border);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.btn-danger-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.btn-danger-ghost:hover {
+  color: var(--err);
+  border-color: var(--err-border);
+  background: var(--err-bg);
+}
+
+.btn-danger {
+  background: var(--err);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #991b1b;
+}
+
+.btn-link {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  height: auto;
+  padding: 2px 6px;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.btn-link:hover {
+  color: var(--primary);
+}
+
+/* Progress Strip */
+.progress-bar-wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 4px 28px 12px;
+}
+
+.progress-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.stat-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-sep {
+  color: var(--sep-color);
+}
+
+.stat-ok strong {
+  color: var(--ok);
+}
+
+.stat-err strong {
+  color: var(--err);
+}
+
+.stat-pct {
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--track-bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b5bdb 0%, #5c7cfa 100%);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* ============ Main 2-Column Workspace ============ */
+.workspace {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 28px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 24px;
+  align-items: start;
+}
+
+.quiz-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Group Header */
+.group-header-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.group-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.group-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.badge-unit {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+.badge-type {
+  background: var(--badge-type-bg);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.badge-count {
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.group-position {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.group-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.group-unit-subtitle {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Question Cards */
+.questions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease;
+}
+
+.q-card.state-correct {
+  border-color: var(--ok-border);
+}
+
+.q-card.state-wrong {
+  border-color: var(--err-border);
+}
+
+.q-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.q-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.q-num {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  margin-top: 2px;
+  border-radius: 8px;
+  background: var(--q-num-bg);
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.q-card.state-correct .q-num {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.q-card.state-wrong .q-num {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.q-text {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.q-result-tag {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.q-result-tag.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.q-result-tag.err {
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.q-result-tag.mem {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+/* Options */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-left: 40px;
+}
+
+.option-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 18.5px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.option-btn:hover:not(.is-locked) {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.opt-key {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+
+.opt-text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.opt-zh {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ok);
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+.opt-mark {
+  flex: 0 0 auto;
+  font-size: 16px;
+  font-weight: 700;
+  margin-left: 6px;
+  align-self: center;
+}
+
+/* Option States */
+.option-btn.is-correct {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text-strong);
+  font-weight: 600;
+}
+
+.option-btn.is-correct .opt-key {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #fff;
+}
+
+.option-btn.is-correct .opt-mark {
+  color: var(--ok);
+}
+
+.option-btn.is-wrong {
+  border-color: var(--err-border);
+  background: var(--err-bg);
+  color: var(--err-text-strong);
+}
+
+.option-btn.is-wrong .opt-key {
+  border-color: var(--err);
+  background: var(--err);
+  color: #fff;
+}
+
+.option-btn.is-wrong .opt-mark {
+  color: var(--err);
+}
+
+.option-btn.is-dimmed {
+  opacity: 0.65;
+}
+
+.option-btn.is-locked {
+  cursor: default;
+}
+
+/* Footer Navigation */
+.stage-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.footer-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.footer-status {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.kbd-hint {
+  font-size: 11.5px;
+  color: var(--hint-color);
+}
+
+/* ============ Right Sidebar Navigator ============ */
+.sidebar {
+  position: sticky;
+  top: 108px;
+}
+
+.sidebar-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 134px);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.sidebar-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.sidebar-order-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.dot-idle { background: var(--dot-idle-bg); border: 1px solid var(--dot-idle-border); }
+.dot-partial { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.dot-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); }
+.dot-err { background: var(--err-bg); border: 1px solid var(--err-border); }
+
+.nav-scroll {
+  overflow-y: auto;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nav-unit-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav-unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.nav-unit-count {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.nav-tile {
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-tile:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.nav-tile.status-partial {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+.nav-tile.status-ok {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok);
+}
+
+.nav-tile.status-err {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+  color: var(--err);
+}
+
+.nav-tile.is-current {
+  box-shadow: 0 0 0 2px var(--primary);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-tile.status-ok.is-current {
+  color: var(--ok);
+}
+
+.nav-tile.status-err.is-current {
+  color: var(--err);
+}
+
+/* ============ Modal ============ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--modal-backdrop);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+}
+
+.modal h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+.modal p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Wrong Book & Empty State */
+.seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seg-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--err);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg-badge.pulse {
+  animation: badgePop 0.35s ease;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.32); }
+  100% { transform: scale(1); }
+}
+
+.wrong-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--err-border);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.wrong-bar-info {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.wrong-bar-info strong {
+  color: var(--err);
+}
+
+.wrong-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+
+.btn-ok-soft {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--ok);
+}
+
+.btn-ok-soft:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+.q-meta-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.q-wrong-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--err);
+  background: var(--err-bg);
+  border: 1px solid var(--err-border);
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.q-inline-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.empty-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 56px 24px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  color: var(--text);
+}
+
+.empty-state p {
+  margin: 0 0 20px;
+  font-size: 14.5px;
+  color: var(--text-muted);
+}
+
+.modal-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.modal-check input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--err);
+  cursor: pointer;
+}
+
+[data-theme="dark"] .option-btn.is-correct .opt-key,
+[data-theme="dark"] .option-btn.is-wrong .opt-key {
+  color: #0f172a;
+}
+
+@media (max-width: 980px) {
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+  .sidebar {
+    position: static;
+  }
+  .sidebar-card {
+    max-height: none;
+  }
+  .options-list {
+    padding-left: 0;
+  }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>英语听力选择题刷题</h1>
+        <span class="meta-pill" id="bankSummary">12 单元 · 96 组 · 218 题</span>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="刷题模式">
+          <button type="button" class="seg-btn active" id="modeSeqBtn" data-mode="sequential">顺序刷题</button>
+          <button type="button" class="seg-btn" id="modeRandBtn" data-mode="random">随机刷题</button>
+          <button type="button" class="seg-btn" id="modeWrongBtn" data-mode="wrong">错题集 <span class="seg-badge hidden" id="wrongBadge">0</span></button>
+        </div>
+
+        <button type="button" class="btn btn-subtle hidden" id="reshuffleBtn" title="重新随机排列所有对话">重新随机</button>
+
+        <select id="unitFilter" class="unit-select" aria-label="筛选单元">
+          <option value="all">全部单元 (Unit 1–12)</option>
+        </select>
+
+        <label class="toggle-wrap" title="直接高亮显示正确答案，方便快速背题">
+          <input type="checkbox" id="memorizeToggle" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          <span class="toggle-label">背题模式</span>
+        </label>
+
+        <button type="button" class="btn btn-theme" id="themeToggleBtn" aria-pressed="false" title="切换夜间 / 日间模式">🌙 夜间</button>
+
+        <button type="button" class="btn btn-danger-ghost" id="resetBtn">重置进度</button>
+      </div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-stats">
+        <div class="stat-group">
+          <span class="stat-item">已做对话：<strong id="statGroupsDone">0</strong> / <span id="statGroupsTotal">0</span></span>
+          <span class="stat-sep">·</span>
+          <span class="stat-item">已答题目：<strong id="statQDone">0</strong> / <span id="statQTotal">0</span></span>
+          <span class="stat-sep">·</span>
+          <span class="stat-item stat-ok">正确 <strong id="statCorrect">0</strong></span>
+          <span class="stat-item stat-err">错误 <strong id="statWrong">0</strong></span>
+          <span class="stat-sep">·</span>
+          <span class="stat-item">正确率：<strong id="statAccuracy">--</strong></span>
+        </div>
+        <span class="stat-pct" id="statPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="quiz-stage" id="quizStage">
+      <div class="wrong-bar hidden" id="wrongBar">
+        <div class="wrong-bar-info" id="wrongBarInfo">错题集共 <strong>0</strong> 题</div>
+        <div class="wrong-bar-actions">
+          <button type="button" class="btn btn-sm btn-ok-soft" id="removeMasteredBtn">移出本轮答对</button>
+          <button type="button" class="btn btn-sm btn-subtle" id="redoAllWrongBtn">全部重做</button>
+          <button type="button" class="btn btn-sm btn-danger-ghost" id="clearWrongBtn">清空错题集</button>
+        </div>
+      </div>
+
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">✓</div>
+        <h3 id="emptyTitle">暂无错题</h3>
+        <p id="emptyDesc">在顺序刷题或随机刷题中做错的题目会实时收录到这里，随时可以回来重做。</p>
+        <button type="button" class="btn btn-primary" id="emptyActionBtn">返回顺序刷题</button>
+      </div>
+
+      <div class="group-header-card" id="groupHeaderCard">
+        <div class="group-header-top">
+          <div class="group-badges">
+            <span class="badge badge-unit" id="currentUnitBadge">Unit 1</span>
+            <span class="badge badge-type" id="currentTypeBadge">Conversation</span>
+            <span class="badge badge-count" id="currentCountBadge">共 4 题</span>
+          </div>
+          <div class="group-position" id="groupPosition">第 1 / 96 组</div>
+        </div>
+        <h2 class="group-title" id="currentGroupTitle"></h2>
+        <p class="group-unit-subtitle" id="currentUnitTitle"></p>
+      </div>
+
+      <div class="questions-list" id="questionsList"></div>
+
+      <div class="stage-footer" id="stageFooter">
+        <button type="button" class="btn btn-nav" id="prevGroupBtn">← 上一组</button>
+        <div class="footer-center">
+          <span class="footer-status" id="groupStatusText">本组未作答</span>
+          <button type="button" class="btn btn-link" id="clearGroupBtn">重做本组</button>
+          <span class="kbd-hint">快捷键：← / → 切换对话</span>
+        </div>
+        <button type="button" class="btn btn-primary" id="nextGroupBtn">下一组 →</button>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-head">
+          <h3>题组导航</h3>
+          <span class="sidebar-order-tag" id="sidebarOrderTag">顺序</span>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="dot dot-idle"></i>未答</span>
+          <span class="legend-item"><i class="dot dot-partial"></i>进行中</span>
+          <span class="legend-item"><i class="dot dot-ok"></i>全对</span>
+          <span class="legend-item"><i class="dot dot-err"></i>有错</span>
+        </div>
+        <div class="nav-scroll" id="groupNav"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-backdrop hidden" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal">
+      <h3 id="resetModalTitle">确认重置进度？</h3>
+      <p>这会清空顺序/随机刷题的作答记录和正确率统计，默认保留错题集。</p>
+      <label class="modal-check">
+        <input type="checkbox" id="resetWrongCheck" />
+        <span>同时清空错题集</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-subtle" id="cancelResetBtn">取消</button>
+        <button type="button" class="btn btn-danger" id="confirmResetBtn">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="clearWrongModal" role="dialog" aria-modal="true" aria-labelledby="clearWrongTitle">
+    <div class="modal">
+      <h3 id="clearWrongTitle">确认清空错题集？</h3>
+      <p>清空后错题集内的所有记录都会移除，不会影响正常刷题的已做记录。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-subtle" id="cancelClearWrongBtn">取消</button>
+        <button type="button" class="btn btn-danger" id="confirmClearWrongBtn">清空错题集</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+// 全部 12 个单元，共 96 组对话/短文，218 道选择题
+// 严格按对话/短文归组，仅保留题目、选项与答案，不含听力原文、翻译与解析
+// 答案均严格对照原 PDF 下划线标注
+
+const QUIZ_DATA = [
+  // ======================== Unit 1 ========================
+  {
+    id: "u1-g1",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Conversation",
+    title: "（一）Conversation（Internet addiction）",
+    questions: [
+      {
+        id: "u1-g1-q1",
+        text: "What does Maria say about Internet addiction?",
+        options: [
+          "She thinks Internet addiction is as serious as drug and smoking addiction.",
+          "She thinks Internet addiction is much severer than alcohol addiction.",
+          "She thinks Internet addiction is less serious than drug and alcohol addiction.",
+          "She thinks Internet addiction is the product of other addictions."
+        ],
+        answer: 0
+      },
+      {
+        id: "u1-g1-q2",
+        text: "According to Professor Nicholson, what is the age range of Internet addicts?",
+        options: [
+          "Only young people can be addicted to the Internet.",
+          "Internet addicts include both children and adults.",
+          "There are more adult addicts than teenage addicts.",
+          "Young addicts account for a larger part of Nicholson's patients."
+        ],
+        answer: 1
+      },
+      {
+        id: "u1-g1-q3",
+        text: "According to Professor Nicholson, how does Internet addiction affect the victims' lives?",
+        options: [
+          "Some learn how to deal with their relationships with others.",
+          "Some may get into trouble over money issues.",
+          "Most of them commit suicide in the end.",
+          "Most of them care more about their possessions."
+        ],
+        answer: 1
+      },
+      {
+        id: "u1-g1-q4",
+        text: "Which of the following statements is true?",
+        options: [
+          "People think experts overestimate the harmfulness of Internet addiction.",
+          "Internet addiction can be overcome by the addicts themselves.",
+          "Professor Nicholson thinks that Internet usage should be restricted or prohibited.",
+          "Internet addiction needs to be taken seriously and treated properly."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u1-g2",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Passage",
+    title: "（二）Passage（Do We Have to Be Excellent at Our Hobbies?）",
+    questions: [
+      {
+        id: "u1-g2-q1",
+        text: "How does the speaker feel when hearing the boy talk about his son?",
+        options: [
+          "He feels ashamed about his son's incompetence.",
+          "He feels the other boys are too competitive.",
+          "He feels real regret for not teaching his son to play soccer well.",
+          "He finds it necessary to encourage his son to practise soccer."
+        ],
+        answer: 1
+      },
+      {
+        id: "u1-g2-q2",
+        text: "What does the speaker think of dancing as a hobby?",
+        options: [
+          "He thinks people should practise hard to dance elegantly.",
+          "He thinks a dancer has to wear a nice dress to dance.",
+          "He thinks one would embarrass oneself without good dancing shoes.",
+          "He thinks dancing is a way to relax in one's spare time."
+        ],
+        answer: 3
+      },
+      {
+        id: "u1-g2-q3",
+        text: "What is the speaker's attitude towards hobbies?",
+        options: [
+          "Hobbies are supposed to bring pleasure to people.",
+          "If a person takes up a hobby, he should work hard at it.",
+          "Dancing and jogging don't bring much fun to people.",
+          "Self-improvement is an important factor for taking up hobbies."
+        ],
+        answer: 0
+      },
+      {
+        id: "u1-g2-q4",
+        text: "Which statement is true according to the passage?",
+        options: [
+          "The speaker simply wants to have a good time.",
+          "The speaker is no good at dancing, singing and drawing.",
+          "The speaker dislikes people being so-so in any activity.",
+          "The speaker is often laughed at by others."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u1-sc1",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u1-sc1-q1",
+        text: "What does Kevin say about hobbies?",
+        options: [
+          "He has only one hobby and no bad hobbies.",
+          "He thinks he can learn skills from good hobbies.",
+          "He has both bad hobbies and good ones.",
+          "He thinks one can turn bad hobbies into good ones."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u1-sc2",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u1-sc2-q1",
+        text: "What can you learn about Stephen?",
+        options: [
+          "Stephen is good at taking account of everything.",
+          "Stephen's babies are interested in collecting coins.",
+          "Stephen learns to be systematic from his hobby.",
+          "Stephen collects coins because they are valuable."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u1-sc3",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u1-sc3-q1",
+        text: "What can be learned from the conversation?",
+        options: [
+          "Roy often empties his bag when he returns home.",
+          "Roy is trying to persuade Carol to go fishing with him.",
+          "Roy is only interested in catching fish.",
+          "Roy's real interest in fishing is sitting alone and doing nothing."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u1-sc4",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u1-sc4-q1",
+        text: "What impresses Harry and Tina most?",
+        options: [
+          "The farmer makes robots without much knowledge about high-tech.",
+          "The farmer has held on to his hobby even though he met with great difficulties.",
+          "The farmer's hobby has brought great changes to his village.",
+          "The farmer started his hobby at the age of 44."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u1-sc5",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u1-sc5-q1",
+        text: "What's Marilyn's attitude towards various addictions?",
+        options: [
+          "She thinks drug addiction is the most dangerous.",
+          "She thinks Internet addiction is the most harmful.",
+          "She thinks addictions that make you trash are the worst.",
+          "She thinks every addiction is as bad as the other."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u1-g4",
+    unit: 1,
+    unitTitle: "Unit 1 Are You Hooked to It?",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（Gaming Addiction）",
+    questions: [
+      {
+        id: "u1-g4-q1",
+        text: "What is Uncle Mark interested in?",
+        options: [
+          "Mark is a poker addict.",
+          "Mark is obsessed with online gambling.",
+          "Mark is fond of making friends on the Internet.",
+          "Mark is addicted to online games."
+        ],
+        answer: 3
+      },
+      {
+        id: "u1-g4-q2",
+        text: "What can you infer about Ron?",
+        options: [
+          "Ron doesn't like any games.",
+          "Ron thinks it's OK to play games for money.",
+          "Ron is not a serious gaming addict.",
+          "Ron loves online poker games."
+        ],
+        answer: 2
+      },
+      {
+        id: "u1-g4-q3",
+        text: "What is Gloria's attitude towards Uncle Mark's addiction to games?",
+        options: [
+          "Gloria thinks it's no big deal for Mark to be addicted to games.",
+          "Gloria is afraid that Mark will get addicted to online gambling.",
+          "Gloria hopes Mark can control himself in playing games.",
+          "Gloria wishes Mark can learn more from the games he plays."
+        ],
+        answer: 2
+      },
+      {
+        id: "u1-g4-q4",
+        text: "What does Ron think of playing games?",
+        options: [
+          "Ron thinks gambling is more harmful than playing games.",
+          "Ron dislikes women addicted to playing games.",
+          "Ron thinks playing games surely leads to gambling.",
+          "Ron shows strong opposition to playing games."
+        ],
+        answer: 0
+      },
+      {
+        id: "u1-g4-q5",
+        text: "According to the talk, which of the following is true about gaming addicts?",
+        options: [
+          "Some gaming addicts make friends when playing together.",
+          "Professional people are less likely to get addicted to games.",
+          "Only a small percentage of gamers are gambling.",
+          "There are more male addicts than female addicts."
+        ],
+        answer: 0
+      }
+    ]
+  },
+
+  // ======================== Unit 2 ========================
+  {
+    id: "u2-g1",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Passage",
+    title: "（一）Passage（Tourism）",
+    questions: [
+      {
+        id: "u2-g1-q1",
+        text: "What do the tour companies keep telling people?",
+        options: [
+          "Tourism is a big and amazing business.",
+          "One can learn a lot about other people and customs through travelling.",
+          "Cautions should be taken in travelling abroad.",
+          "Travelling abroad is a good thing."
+        ],
+        answer: 1
+      },
+      {
+        id: "u2-g1-q2",
+        text: "Why does Chunk mention his friends in the talk?",
+        options: [
+          "To tell us how lucky they are.",
+          "To show how enthusiastic they are about travel.",
+          "To show how travelling can win you friends all over the world.",
+          "To make a comparison so as to make his point clear."
+        ],
+        answer: 3
+      },
+      {
+        id: "u2-g1-q3",
+        text: "What reason does Chunk give for people not traveling on their own?",
+        options: [
+          "They have some language problems and feel a bit afraid.",
+          "They don't have enough free time to go out on their own.",
+          "They prefer not to mix with local people when traveling around.",
+          "The tour companies won't allow them to go out on their own."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u2-sc1",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u2-sc1-q1",
+        text: "What is the probable relationship between the two speakers?",
+        options: [
+          "Husband and wife.",
+          "Customer and salesman.",
+          "Father and daughter.",
+          "Co-workers."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u2-sc2",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u2-sc2-q1",
+        text: "What does the man mean?",
+        options: [
+          "No one needs a vacation as much as he does.",
+          "He has just had one.",
+          "A vacation is incredibly good for a change.",
+          "A vacation is even more exhausting."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u2-sc3",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u2-sc3-q1",
+        text: "What can be inferred from the conversation?",
+        options: [
+          "The woman is preparing presents for her coach.",
+          "The woman is packing for her coach.",
+          "The woman is packing for a visit to her coach.",
+          "The woman is packing for her bus tour."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u2-sc4",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u2-sc4-q1",
+        text: "What do you learn from the conversation?",
+        options: [
+          "The bus should be kept in the museum.",
+          "The bus was too worn out and uncomfortable.",
+          "The man was taken to only one place to see the sight.",
+          "The bus was too old to be started."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u2-sc5",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u2-sc5-q1",
+        text: "How long is the flight from Tokyo to Hong Kong SAR?",
+        options: [
+          "3 hours or so.",
+          "9 hours or so.",
+          "21 hours or so.",
+          "5 hours or so."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u2-g3",
+    unit: 2,
+    unitTitle: "Unit 2 Happy Holidays",
+    type: "Longer Conversation",
+    title: "（三）Follow-up Longer Conversation（Camping at Yellowstone）",
+    questions: [
+      {
+        id: "u2-g3-q1",
+        text: "What can be inferred about Yellowstone National Park?",
+        options: [
+          "There are a lot of restrictions on tourists.",
+          "There is a large variety of animals there.",
+          "It's the largest national park in the States.",
+          "It's the most beautiful national park in the States."
+        ],
+        answer: 1
+      },
+      {
+        id: "u2-g3-q2",
+        text: "Which of the following is NOT true about the wild animals there?",
+        options: [
+          "Tourists are not allowed to take wild animals out of the park.",
+          "Tourists are not allowed to feed wild animals.",
+          "Wild animals have been well protected in the park.",
+          "Tourists are not allowed to take pictures of wild animals there."
+        ],
+        answer: 3
+      },
+      {
+        id: "u2-g3-q3",
+        text: "What are they going to do the next day?",
+        options: [
+          "Go fishing.",
+          "Go hiking.",
+          "Go sightseeing.",
+          "Go horseback riding."
+        ],
+        answer: 3
+      },
+      {
+        id: "u2-g3-q4",
+        text: "What do you think is Old Faithful?",
+        options: [
+          "It must be a famous dog.",
+          "It must be a famous rock.",
+          "It must be a famous tree.",
+          "It must be a famous geyser."
+        ],
+        answer: 3
+      },
+      {
+        id: "u2-g3-q5",
+        text: "What's the last thing they do before going to sleep?",
+        options: [
+          "Chatting around the campfire.",
+          "Putting out the campfire.",
+          "Feeding the bear cub.",
+          "Making plans for tomorrow."
+        ],
+        answer: 1
+      }
+    ]
+  },
+
+  // ======================== Unit 3 ========================
+  {
+    id: "u3-g1",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Conversation",
+    title: "（一）Conversation（Effective learner）",
+    questions: [
+      {
+        id: "u3-g1-q1",
+        text: "What did David think of a writing course at first?",
+        options: [
+          "He thought it was a useful course.",
+          "He thought one could simply practise writing by oneself.",
+          "He thought writing was equal to reading.",
+          "He thought it was a complicated course."
+        ],
+        answer: 1
+      },
+      {
+        id: "u3-g1-q2",
+        text: "What does Jessie say about thinking and writing?",
+        options: [
+          "A person's thinking patterns are shown in his writing.",
+          "Thinking is much more complicated than writing.",
+          "There is no direct link between thinking and writing.",
+          "A vague essay means a stupid mind."
+        ],
+        answer: 0
+      },
+      {
+        id: "u3-g1-q3",
+        text: "What is NOT mentioned by Jessie as an important factor in writing?",
+        options: [
+          "The writer's purpose in writing the essay.",
+          "The writer's ability to know who the readers are.",
+          "The writer's critical thinking.",
+          "The writer's reading ability."
+        ],
+        answer: 3
+      },
+      {
+        id: "u3-g1-q4",
+        text: "What does Jessie expect to learn next from the writing course?",
+        options: [
+          "How to make an attractive opening.",
+          "How to organize the structure.",
+          "How to collect information.",
+          "How to put writing skills into practice."
+        ],
+        answer: 3
+      },
+      {
+        id: "u3-g1-q5",
+        text: "What is David going to do after talking with Jessie?",
+        options: [
+          "He will begin to practise writing essays.",
+          "He will register for an essay-writing course.",
+          "He will apply the rules to practise writing.",
+          "He will not be late for the writing course any more."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u3-g2",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Passage",
+    title: "（二）Passage（Nola Ochs）",
+    questions: [
+      {
+        id: "u3-g2-q1",
+        text: "How old is Nola Ochs?",
+        options: [
+          "She will be 100 years old on Wednesday.",
+          "She has just celebrated her 95th birthday on Friday.",
+          "She is going to be 90 years old on Friday.",
+          "She will celebrate her 95th birthday on Wednesday."
+        ],
+        answer: 3
+      },
+      {
+        id: "u3-g2-q2",
+        text: "What degree is Nola Ochs pursuing?",
+        options: [
+          "She is studying for an MA degree in law.",
+          "She is seeking a BA degree in religion.",
+          "She is pursuing her Ph.D. degree in college.",
+          "She is just learning and does not intend to get a degree."
+        ],
+        answer: 1
+      },
+      {
+        id: "u3-g2-q3",
+        text: "How did Mrs. Ochs study her courses before she lived on campus?",
+        options: [
+          "She enrolled at Fort Hays in 1930 and stayed there ever since.",
+          "She finished all her classes at the Kansas State Teachers College.",
+          "She completed some of her courses on the Internet.",
+          "She was taught by her granddaughter at home."
+        ],
+        answer: 2
+      },
+      {
+        id: "u3-g2-q4",
+        text: "What will happen to Mrs. Ochs on Friday?",
+        options: [
+          "She will attend her graduation ceremony.",
+          "Her son and others will hold a birthday party for her.",
+          "She will meet her granddaughter at the graduation ceremony.",
+          "She and her son will celebrate their Thanksgiving holiday together."
+        ],
+        answer: 1
+      },
+      {
+        id: "u3-g2-q5",
+        text: "What can be inferred from the passage?",
+        options: [
+          "Nola Ochs has set up a remarkable example as a lifetime learner.",
+          "The Guinness Book of World Records will accept Nola Ochs' application.",
+          "Nola Ochs will become the oldest university graduate on Friday.",
+          "The degree Nola Ochs will get is very important for her life and work."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u3-sc1",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u3-sc1-q1",
+        text: "What's the man doing?",
+        options: [
+          "He is taking an entrance examination.",
+          "He is working as an engineer.",
+          "He is receiving his Bachelor's degree.",
+          "He is at a job interview."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u3-sc2",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u3-sc2-q1",
+        text: "What does the man suggest the woman do?",
+        options: [
+          "He suggests the woman keep trying until she gets it right.",
+          "He suggests the woman take a break.",
+          "He suggests he may be able to help her practise her lines.",
+          "He suggests that the woman give up if she is always having these problems."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u3-sc3",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u3-sc3-q1",
+        text: "What does the woman advise the man to do?",
+        options: [
+          "To ask for help from advanced learners.",
+          "To receive assistance from the teacher.",
+          "To study by himself in the lab.",
+          "To join in at the intermediate level."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u3-sc4",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u3-sc4-q1",
+        text: "What can you learn about the woman's husband?",
+        options: [
+          "He has been teaching in high school for a long time.",
+          "He is completely lost in a foreign culture.",
+          "He thinks he will never get old.",
+          "He wants to keep learning all his life."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u3-sc5",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u3-sc5-q1",
+        text: "What does the woman mean?",
+        options: [
+          "It will take them many years to get rich and famous.",
+          "There's a new school of artistic movement around the corner.",
+          "The man's idea is not feasible at all.",
+          "The man has gone mentally insane."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u3-g4",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（Learning style）",
+    questions: [
+      {
+        id: "u3-g4-q1",
+        text: "What is NOT mentioned in the text as a style of learning?",
+        options: [
+          "Hearing.",
+          "Smelling.",
+          "Touching.",
+          "Reading."
+        ],
+        answer: 1
+      },
+      {
+        id: "u3-g4-q2",
+        text: "How does Lily define \"learning style\"?",
+        options: [
+          "It means getting absorbed in books.",
+          "It means observing to get new information.",
+          "It means practising to learn knowledge.",
+          "It means acquiring knowledge in one's favourite way."
+        ],
+        answer: 3
+      },
+      {
+        id: "u3-g4-q3",
+        text: "What do Lily and Mike say about Ted, Lily's brother?",
+        options: [
+          "Ted enjoys discussion with others.",
+          "Ted prefers reading to listening.",
+          "Ted likes to feel and experience.",
+          "Ted prefers taking notes."
+        ],
+        answer: 0
+      },
+      {
+        id: "u3-g4-q4",
+        text: "Why does Lily think Mike likes to use his sense of touch to learn?",
+        options: [
+          "Because Mike often listens to the radio.",
+          "Because Mike can't concentrate on his studies.",
+          "Because Mike once took a computer apart to make observations.",
+          "Because Mike can remember what others say."
+        ],
+        answer: 2
+      },
+      {
+        id: "u3-g4-q5",
+        text: "What's the main point Lily is trying to make?",
+        options: [
+          "Mike's learning style is to use his sense of touch to learn.",
+          "Lily herself is good at learning from books.",
+          "Different people should develop their own suitable learning styles.",
+          "Learning by discussion is more effective."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u3-g5",
+    unit: 3,
+    unitTitle: "Unit 3 Education - Enlightenment of Mind",
+    type: "Passage",
+    title: "（五）Follow-up Passage（Hardship Camps）",
+    questions: [
+      {
+        id: "u3-g5-q1",
+        text: "Why did a group of children travel to a small deserted island?",
+        options: [
+          "Because they were homeless children.",
+          "Because they wanted to be modern Crusoes.",
+          "Because they took part in a special hardship camp.",
+          "Because they were good students at school."
+        ],
+        answer: 2
+      },
+      {
+        id: "u3-g5-q2",
+        text: "What is NOT included in the common activities children usually do on the island?",
+        options: [
+          "Catching fish in the sea.",
+          "Growing vegetables.",
+          "Cooking meals.",
+          "Picking fruit."
+        ],
+        answer: 1
+      },
+      {
+        id: "u3-g5-q3",
+        text: "What type of places do camp organizers usually choose as campsites?",
+        options: [
+          "Mountains that are far away.",
+          "Thick forests with dangerous animals.",
+          "Beautiful beaches.",
+          "Safe and open fields."
+        ],
+        answer: 0
+      },
+      {
+        id: "u3-g5-q4",
+        text: "Which of the following statements is true about hardship camps?",
+        options: [
+          "It is a good idea to set up hardship camps to help local people develop their economy.",
+          "Children are expected to know how hard life is on the island.",
+          "Traditional education also includes such things as hardship camps.",
+          "Hardship camps can be an important part of an education for children."
+        ],
+        answer: 3
+      },
+      {
+        id: "u3-g5-q5",
+        text: "How do most parents feel about such camps?",
+        options: [
+          "They like the idea of organizing hardship camps and support it.",
+          "They think hardship camps are better than a normal education.",
+          "They feel they should make preparations for their children.",
+          "They are satisfied with the living conditions in such camps."
+        ],
+        answer: 0
+      }
+    ]
+  },
+
+  // ======================== Unit 4 ========================
+  {
+    id: "u4-g1",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Conversation",
+    title: "（一）Conversation（Chinese calligraphy）",
+    questions: [
+      {
+        id: "u4-g1-q1",
+        text: "What did Zhao think about while reading his father's postcard?",
+        options: [
+          "He hoped he could write as well as his father.",
+          "He wanted to teach his son to imitate his father's handwriting.",
+          "He tried to keep in mind what his father wrote on the postcard.",
+          "He feared his handwriting would not impress his son."
+        ],
+        answer: 3
+      },
+      {
+        id: "u4-g1-q2",
+        text: "What might be the main reason for children's poor handwriting?",
+        options: [
+          "Teachers don't pay much attention.",
+          "Calligraphy is too hard for children.",
+          "Children spend a lot of time on the computer.",
+          "Calligraphy is proving to be insignificant."
+        ],
+        answer: 2
+      },
+      {
+        id: "u4-g1-q3",
+        text: "What is the goal of the movement \"Please Write Letters\"?",
+        options: [
+          "To call on more people to focus on handwriting.",
+          "To encourage people to communicate with friends.",
+          "To teach people how to compliment their colleagues.",
+          "To divert people's attention from their obsession with computers."
+        ],
+        answer: 0
+      },
+      {
+        id: "u4-g1-q4",
+        text: "What can be inferred from the conversation?",
+        options: [
+          "Chinese don't like to communicate with others as much as before.",
+          "Most people's handwriting is worse than their parents.",
+          "Huang's son will have nicer handwriting than Huang.",
+          "We should encourage our children to make friends by writing letters."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u4-g2",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Passage",
+    title: "（二）Passage（Farewell to Barbie）",
+    questions: [
+      {
+        id: "u4-g2-q1",
+        text: "What might lead to the end of Barbie's production?",
+        options: [
+          "The old-fashioned design.",
+          "The competition in the toy market.",
+          "The objection of feminists.",
+          "The decreasing sales worldwide."
+        ],
+        answer: 3
+      },
+      {
+        id: "u4-g2-q2",
+        text: "What are the basic elements for toys, according to the toy-market expert?",
+        options: [
+          "Toys need to be magical and creative.",
+          "Toys are supposed to reflect the life of children.",
+          "Toys should look pretty and appealing in appearance.",
+          "A child can learn what real life is through toys."
+        ],
+        answer: 0
+      },
+      {
+        id: "u4-g2-q3",
+        text: "Why do some feminists criticize Barbie?",
+        options: [
+          "Because Barbie makes children too obsessed with play.",
+          "Because Barbie stands for an outdated image of women.",
+          "Because Barbie is too attractive for girls to resist temptation.",
+          "Because Barbie distracts girls from other activities like watching movies."
+        ],
+        answer: 1
+      },
+      {
+        id: "u4-g2-q4",
+        text: "What might be the future of Barbie dolls?",
+        options: [
+          "Barbie dolls may disappear from the market.",
+          "Barbie dolls may get popular again soon.",
+          "Barbie dolls may be redesigned and reshaped.",
+          "Barbie dolls may be mainly sold in Asian countries."
+        ],
+        answer: 0
+      },
+      {
+        id: "u4-g2-q5",
+        text: "Which of the following is true according to the passage?",
+        options: [
+          "The Barbie brand will appear only in movies and clothes.",
+          "Barbie dolls are still the favourite of children.",
+          "The Barbie brand will expand to other entertainment fields.",
+          "The name of Barbie will no longer be known by future generations."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u4-sc1",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u4-sc1-q1",
+        text: "What can be inferred from the conversation?",
+        options: [
+          "The woman is unhappy about too many advertisements on TV.",
+          "The man is complaining about difficulties in his daily life.",
+          "The woman is very interested in the advertisements around her.",
+          "The man dislikes TV advertisements as the woman does."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u4-sc2",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u4-sc2-q1",
+        text: "What is the man interested in?",
+        options: [
+          "He is interested in the progress of architecture.",
+          "He is interested in writing the history of cities.",
+          "He is interested in the history of cities shown in pictures.",
+          "He is interested in giving lectures on photography."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u4-sc3",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u4-sc3-q1",
+        text: "What is the quiz about?",
+        options: [
+          "It is about how to give appropriate smiles at parties.",
+          "It is about how to overcome shyness in social life.",
+          "It is about cultural differences between English and Chinese people.",
+          "It is about personality evident in an individual's gestures."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u4-sc4",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u4-sc4-q1",
+        text: "What do you know about the man?",
+        options: [
+          "The man is a Brazilian.",
+          "The man makes a habit of being late.",
+          "The man has a bad temper.",
+          "The man is rude to his friends."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u4-sc5",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u4-sc5-q1",
+        text: "Why does the man take a kung fu class?",
+        options: [
+          "He wants to make his body stronger.",
+          "He wants to get the upper hand in a fight.",
+          "He wants to make friends with people in class.",
+          "He wants to learn more about Chinese culture."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u4-g4",
+    unit: 4,
+    unitTitle: "Unit 4 Do as Romans Do",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（Culture Shock）",
+    questions: [
+      {
+        id: "u4-g4-q1",
+        text: "What is the cause of culture shock, according to Dr. Oberg?",
+        options: [
+          "Culture shock is caused by a disease one gets in a foreign country.",
+          "Culture shock is caused when you feel unfamiliar with the social environment.",
+          "Culture shock is caused by one's dissatisfaction with an occupation.",
+          "Culture shock is caused when one cannot understand a foreign language."
+        ],
+        answer: 1
+      },
+      {
+        id: "u4-g4-q2",
+        text: "What might happen when a person lives in an unfamiliar culture?",
+        options: [
+          "He might act like a fish out of water.",
+          "He might lose interest in many things.",
+          "He might feel anxious, uneasy and frustrated.",
+          "He might make more purchases."
+        ],
+        answer: 2
+      },
+      {
+        id: "u4-g4-q3",
+        text: "What does Dr. Oberg say about classes that a person might take to learn about local culture?",
+        options: [
+          "He thinks that the classes are not useful to foreigners at all.",
+          "He thinks one should look for a native as a tutor after class.",
+          "He thinks such classes can help one become broad-minded.",
+          "He thinks one cannot learn about local culture well enough through a class."
+        ],
+        answer: 3
+      },
+      {
+        id: "u4-g4-q4",
+        text: "How can a person learn local customs, according to Oberg?",
+        options: [
+          "Most local customs are learned through social life.",
+          "None of the customs can be learned in the classroom.",
+          "One can learn local customs only when one is broad-minded.",
+          "One must overcome anxiety before learning local customs."
+        ],
+        answer: 0
+      },
+      {
+        id: "u4-g4-q5",
+        text: "Which of the following statements is true according to the conversation?",
+        options: [
+          "A foreigner can never enjoy local culture and life.",
+          "One can learn to be involved in a new culture step by step.",
+          "Anyone will soon get used to the new culture.",
+          "One will easily get sick when transplanted abroad suddenly."
+        ],
+        answer: 1
+      }
+    ]
+  },
+
+  // ======================== Unit 5 ========================
+  {
+    id: "u5-g1",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Conversation",
+    title: "（一）Conversation（Habitat for Humanity）",
+    questions: [
+      {
+        id: "u5-g1-q1",
+        text: "What was Wilbur interested in?",
+        options: [
+          "Finding a place to live in Habitat for Humanity.",
+          "Working together with Sharon in Habitat for Humanity.",
+          "Getting information about Habitat for Humanity.",
+          "Finding a job in Habitat for Humanity."
+        ],
+        answer: 2
+      },
+      {
+        id: "u5-g1-q2",
+        text: "What can be inferred about Sharon's experience with Habitat for Humanity?",
+        options: [
+          "It brought about a lot of changes in her life.",
+          "It offered her a chance to make other friends there.",
+          "It was a higher calling for her to help others.",
+          "It aroused her desire to lead people there."
+        ],
+        answer: 0
+      },
+      {
+        id: "u5-g1-q3",
+        text: "How does Wilbur comment on Sharon's experience?",
+        options: [
+          "It's a social activity for volunteers to do good for others.",
+          "It's a unique chance to perform a citizen's duty to help others.",
+          "It's a good way for people to help fellow Americans.",
+          "It's a means for a country to do good for its own people."
+        ],
+        answer: 1
+      },
+      {
+        id: "u5-g1-q4",
+        text: "What is Sharon's understanding of her work with Habitat for Humanity?",
+        options: [
+          "To serve people in need is to protect her country.",
+          "To believe in freedom is a reflection of society.",
+          "To do one's share for others is to make our world a better place to live.",
+          "To do good for others is life's most profound and persistent question."
+        ],
+        answer: 2
+      },
+      {
+        id: "u5-g1-q5",
+        text: "Why does Sharon feel honoured?",
+        options: [
+          "Because Wilbur chose to ask her for the information needed.",
+          "Because Wilbur will donate money to the organization she works for.",
+          "Because she can donate some money to the hurricane-stricken areas.",
+          "Because she can do something good for others together with Wilbur."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u5-g2",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Passage",
+    title: "（二）Passage（An Act of Caring）",
+    questions: [
+      {
+        id: "u5-g2-q1",
+        text: "What do we know about Bruce, the interviewer?",
+        options: [
+          "He was well mannered when talking with the speaker.",
+          "He was able to share the speaker's feelings.",
+          "He was not good at asking probing questions.",
+          "He was respectful of the speaker's opinions."
+        ],
+        answer: 1
+      },
+      {
+        id: "u5-g2-q2",
+        text: "Why did Bruce offer the speaker his business card and home number?",
+        options: [
+          "To tell the speaker where he worked.",
+          "To tell the speaker where he lived.",
+          "To tell the speaker that he could call him free of charge.",
+          "To tell the speaker that he was always ready to offer help."
+        ],
+        answer: 3
+      },
+      {
+        id: "u5-g2-q3",
+        text: "What is the implication of Bruce's kindness, according to the speaker?",
+        options: [
+          "One act of kindness can make people want to meet again.",
+          "One act of kindness can help a family handle some losses.",
+          "One act of kindness can bring warmth to those in need.",
+          "One act of kindness can turn a cold business interview into a success."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u5-sc1",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u5-sc1-q1",
+        text: "What do we know about the woman?",
+        options: [
+          "She didn't go to the party yesterday.",
+          "She didn't remember seeing the man at the party.",
+          "She left the party before the man arrived.",
+          "She didn't want to see the man."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u5-sc2",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u5-sc2-q1",
+        text: "What does the man mean?",
+        options: [
+          "They didn't have enough time to get their seats on the plane.",
+          "The pilot had trouble starting the engine.",
+          "The engine started as soon as they got on the plane.",
+          "They were delayed at the airport."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u5-sc3",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u5-sc3-q1",
+        text: "What does the woman mean?",
+        options: [
+          "Jason will have to work a little harder.",
+          "She's certain he can work on something else.",
+          "Jason can take the test on another day.",
+          "Jason can skip the test and won't have to make it up."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u5-sc4",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u5-sc4-q1",
+        text: "What does the woman imply?",
+        options: [
+          "Come on time and you could be employed next time.",
+          "Be positive about people slamming doors in your face.",
+          "Cheer up and you would be able to get a job soon.",
+          "Keep your chin up and be proud of yourself."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u5-sc5",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u5-sc5-q1",
+        text: "Why was the man annoyed?",
+        options: [
+          "He had a worse driver in the back seat of his car.",
+          "He got very nervous when sitting behind the wheel.",
+          "He cannot drive the mother anywhere next time.",
+          "He was criticized by the woman's mother all the way."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u5-g4",
+    unit: 5,
+    unitTitle: "Unit 5 Acts of Kindness",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（The Oldest Man in Space）",
+    questions: [
+      {
+        id: "u5-g4-q1",
+        text: "Which of the following best describes John Glenn?",
+        options: [
+          "He is now a United States senator.",
+          "He has been an astronaut for 36 years.",
+          "He is the first American astronaut.",
+          "He was the oldest astronaut in space."
+        ],
+        answer: 3
+      },
+      {
+        id: "u5-g4-q2",
+        text: "What is the main reason for sending a 77-year-old man into space?",
+        options: [
+          "To set a record.",
+          "To do research on how and why people get old.",
+          "To carry out a 9-day mission in space.",
+          "To find out how the aged keep healthy."
+        ],
+        answer: 1
+      },
+      {
+        id: "u5-g4-q3",
+        text: "What does Hilary think about Mr. Glenn's second shuttle trip?",
+        options: [
+          "His trip sets a shining example for scientists to learn from.",
+          "His trip shows his new ambition after his retirement.",
+          "His trip implies what attitude the aged should take towards life.",
+          "His trip means that the aged could take trips in space."
+        ],
+        answer: 2
+      },
+      {
+        id: "u5-g4-q4",
+        text: "What can be inferred about Justin?",
+        options: [
+          "He always does the right things.",
+          "He likes drinking very much.",
+          "He does not like eating potato.",
+          "He enjoys exercising very much."
+        ],
+        answer: 1
+      },
+      {
+        id: "u5-g4-q5",
+        text: "What is mainly talked about in this conversation?",
+        options: [
+          "The significance of Mr. Glenn's shuttle trip into space.",
+          "The environment of an orbit around the Earth.",
+          "The record of being the oldest in space.",
+          "The example of a speeded-up version of the aging process."
+        ],
+        answer: 0
+      }
+    ]
+  },
+
+  // ======================== Unit 6 ========================
+  {
+    id: "u6-g1",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Conversation",
+    title: "（一）Conversation（Zoo director interview）",
+    questions: [
+      {
+        id: "u6-g1-q1",
+        text: "Which of the following especially touches young people according to Andrew?",
+        options: [
+          "Getting closer to the animals in the zoo.",
+          "Seeing a wild animal in the zoo.",
+          "Visiting educational exhibits in the zoo.",
+          "Watching TV programmes about animals living in the wild."
+        ],
+        answer: 1
+      },
+      {
+        id: "u6-g1-q2",
+        text: "What can be inferred about the work done in today's zoos?",
+        options: [
+          "Today's zoos are built in forest with different plants, rocks and waterfalls.",
+          "Today's zoos have already become the best place for wild animals.",
+          "Today's zoos are good habitats for wild animals.",
+          "Today's zoos make wild animals feel at home."
+        ],
+        answer: 2
+      },
+      {
+        id: "u6-g1-q3",
+        text: "What is the future role of zoos?",
+        options: [
+          "To raise 200--300 animals each year in each zoo.",
+          "To estimate the number of endangered animals.",
+          "To increase the number of endangered animals.",
+          "To prevent endangered animals from extinction."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u6-g2",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Passage",
+    title: "（二）Passage（A Law to Help Protect Endangered Species）",
+    questions: [
+      {
+        id: "u6-g2-q1",
+        text: "What can be inferred about the business of buying and selling animal skins?",
+        options: [
+          "They are becoming extinct.",
+          "They are in danger of being fined.",
+          "They are the threats to species.",
+          "They are unfortunate."
+        ],
+        answer: 2
+      },
+      {
+        id: "u6-g2-q2",
+        text: "What is the significance of community service?",
+        options: [
+          "It can stop trafficking in illegal animal products.",
+          "It can force illegal animal traffickers to fulfill community service tasks.",
+          "It can be destructive to traffickers in illegal animal products.",
+          "It can show the importance of protecting the animals."
+        ],
+        answer: 3
+      },
+      {
+        id: "u6-g2-q3",
+        text: "Which of the following is true according to the speaker?",
+        options: [
+          "Fines would be an effective way to protect endangered animals.",
+          "Doing community service reminds a citizen of their responsibility to protect animals.",
+          "Fines can convince people to abandon their illegal businesses.",
+          "Doing community service is as easy as paying fines."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u6-sc1",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u6-sc1-q1",
+        text: "What is mainly talked about in this dialogue?",
+        options: [
+          "How to turn off taps properly.",
+          "How to save water every day.",
+          "How to switch off light in the house.",
+          "How to protect water and trees in nature."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u6-sc2",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u6-sc2-q1",
+        text: "What does the man mean?",
+        options: [
+          "It is a good idea to set up more wild animal preserves.",
+          "It is necessary to raise money through awareness campaigns.",
+          "It is a good idea for people to make voluntary contributions.",
+          "It is people's obligation to contribute money."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u6-sc3",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u6-sc3-q1",
+        text: "What do we know about the tornado in Louisiana?",
+        options: [
+          "Louisiana tornado was as terrible as the one in Texas.",
+          "Louisiana tornado killed 50 people.",
+          "Louisiana tornado killed 200 people.",
+          "Louisiana tornado was much worse than the one in Texas."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u6-sc4",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u6-sc4-q1",
+        text: "What attitude does the man hold towards using animals for research purposes?",
+        options: [
+          "He is doubtful about medical researches with animals.",
+          "He is in agreement with the woman not to use animals in research.",
+          "He feels it necessary to use animals in medical researches.",
+          "He feels in a dilemma whether to protect the environment or not."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u6-sc5",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u6-sc5-q1",
+        text: "What can be inferred from the conversation?",
+        options: [
+          "The two speakers agree water pollution is the biggest environmental problem.",
+          "The two speakers think air pollution is the biggest environmental problem.",
+          "The two speakers always believe what is talked about in the news.",
+          "The two speakers have different opinions about the biggest pollution problem."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u6-g4",
+    unit: 6,
+    unitTitle: "Unit 6 The Nature We Live In",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（Protecting the Environment）",
+    questions: [
+      {
+        id: "u6-g4-q1",
+        text: "What does Helen think about protecting the environment?",
+        options: [
+          "There is a lot of trouble protecting the environment.",
+          "It is not true that the environment is polluted.",
+          "People and industries can do nothing to help the environment.",
+          "Many things can be done to protect the environment."
+        ],
+        answer: 3
+      },
+      {
+        id: "u6-g4-q2",
+        text: "What is implied about driving at a steady speed?",
+        options: [
+          "Driving at a steady speed will help protect the ozone layer.",
+          "It is necessary to drive to work at a steady speed.",
+          "Driving steadily will not cause global warming.",
+          "It is believed driving steadily can protect us from carbon monoxide."
+        ],
+        answer: 0
+      },
+      {
+        id: "u6-g4-q3",
+        text: "Why did Helen mention people in the United States?",
+        options: [
+          "Because they don't use disposable products.",
+          "Because they don't believe in disposable products.",
+          "Because they have enough disposable products.",
+          "Because they use much too many disposable products."
+        ],
+        answer: 3
+      },
+      {
+        id: "u6-g4-q4",
+        text: "What is Helen's advice to save water in daily life?",
+        options: [
+          "To follow a typical American family.",
+          "To cut the use of water in our daily life.",
+          "To buy a special \"low-flow\" shower head.",
+          "To use as much water as people drink."
+        ],
+        answer: 2
+      },
+      {
+        id: "u6-g4-q5",
+        text: "What is mainly talked about in the conversation?",
+        options: [
+          "Things people can do to burn less gasoline.",
+          "Things people can do to reduce pollution.",
+          "Things people can do to prevent the forest from shrinking.",
+          "Things people can do to save water in our daily life."
+        ],
+        answer: 1
+      }
+    ]
+  },
+
+  // ======================== Unit 7 ========================
+  {
+    id: "u7-g1",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Conversation",
+    title: "（一）Conversation（Pierce Brosnan 访谈）",
+    questions: [
+      {
+        id: "u7-g1-q1",
+        text: "Which of the following made the past year one of the most memorable in Brosnan's life?",
+        options: [
+          "That he was considered the best among all the actors who have played the 007 role.",
+          "That he produced several successful movies.",
+          "That he achieved a lot both in his career and in his personal life.",
+          "That he earned a lot of money by acting in 007 movies."
+        ],
+        answer: 2
+      },
+      {
+        id: "u7-g1-q2",
+        text: "How many times has Brosnan played the 007 role?",
+        options: [
+          "Twice.",
+          "Four times.",
+          "Five times.",
+          "Three times."
+        ],
+        answer: 1
+      },
+      {
+        id: "u7-g1-q3",
+        text: "According to Brosnan, what is one of the reasons that he is so enthusiastic about the role of James Bond?",
+        options: [
+          "He has always loved to see Bond films since his childhood.",
+          "He is generally recognized as the best actor to play the role.",
+          "His son wants to see him as James Bond in the movies.",
+          "He wants to create an entirely new James Bond image."
+        ],
+        answer: 0
+      },
+      {
+        id: "u7-g1-q4",
+        text: "Which of the following was true about Brosnan on the day when his son Dylan was at the movie set?",
+        options: [
+          "Brosnan directed the shooting of the film.",
+          "Brosnan did a fight scene.",
+          "Brosnan showed his son around the set.",
+          "Brosnan tried very hard not to get into trouble."
+        ],
+        answer: 1
+      },
+      {
+        id: "u7-g1-q5",
+        text: "What do we learn about Brosnan's son Dylan?",
+        options: [
+          "He regularly goes to the movie set to see his father make movies.",
+          "It was the first time that he ever saw his father acting in a film.",
+          "He doesn't really like the movie role played by his father.",
+          "He is more interested in cars than in his father's acting."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u7-sc1",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u7-sc1-q1",
+        text: "What do we learn about Michael Jordan?",
+        options: [
+          "Michael Jordan is both a person's name and a trademark.",
+          "Michael Jordan is a famous businessman.",
+          "Michael Jordan is the name of the woman's friend.",
+          "Michael Jordan is a manufacturer of sneakers."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u7-sc2",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u7-sc2-q1",
+        text: "What do the speakers say about John Liu?",
+        options: [
+          "He is a billionaire in Chinatown.",
+          "He is a successful businessman.",
+          "He owns a big company in China.",
+          "He earned 100 million dollars last year."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u7-sc3",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u7-sc3-q1",
+        text: "What do we learn about Steve?",
+        options: [
+          "He succeeded quickly by working hard.",
+          "He won because he's got very good luck.",
+          "Despite his achievements, he hasn't got a reputation yet.",
+          "He had a reputation as an experienced speaker on TV."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u7-sc4",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u7-sc4-q1",
+        text: "What did the man mean?",
+        options: [
+          "Yao Ming is the best player in the national team.",
+          "Yao Ming is surprised at his loss in the first round.",
+          "Yao Ming's team should not have lost in the first round.",
+          "Yao Ming's team is expected to win the national tournament."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u7-sc5",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Short Conversation",
+    title: "（二）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u7-sc5-q1",
+        text: "What are the two people talking about?",
+        options: [
+          "A way to keep energetic in life.",
+          "How a famous Chinese kung fu master teaches his lessons.",
+          "The method for practising Chinese kung fu.",
+          "A friend who has won several Chinese kung fu competitions."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u7-g3",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Longer Conversation",
+    title: "（三）Follow-up Longer Conversation（Jennifer Lopez 访谈）",
+    questions: [
+      {
+        id: "u7-g3-q1",
+        text: "What does the reporter mean when he says it looks like a fairytale?",
+        options: [
+          "That Jennifer Lopez is finally engaged to the man she loves.",
+          "That Jennifer Lopez's childhood dream has come true.",
+          "That Jennifer Lopez has played a fairy in a movie.",
+          "That so many good things have happened to Jennifer Lopez in a short period of time."
+        ],
+        answer: 3
+      },
+      {
+        id: "u7-g3-q2",
+        text: "What was Lopez's neighbourhood like during the years when she grew up?",
+        options: [
+          "She never saw any crime take place in her neighbourhood in those years.",
+          "There were few policemen working there during those years.",
+          "Where she lived, law-breaking activity was high but she was unaware of it at the time.",
+          "Her neighbourhood was far safer at that time than it is now."
+        ],
+        answer: 2
+      },
+      {
+        id: "u7-g3-q3",
+        text: "What do we learn about Jennifer Lopez's attitude about being Latino?",
+        options: [
+          "She sometimes wished she were white.",
+          "She didn't have a feeling of being at a disadvantage.",
+          "She believed she was lucky not to be white.",
+          "She had a feeling that she could do nothing about it."
+        ],
+        answer: 1
+      },
+      {
+        id: "u7-g3-q4",
+        text: "What are Jennifer Lopez's plans for her future?",
+        options: [
+          "She will have an early retirement.",
+          "She will go into business.",
+          "She will become a homemaker.",
+          "She will push her acting career forward."
+        ],
+        answer: 1
+      },
+      {
+        id: "u7-g3-q5",
+        text: "Based on the interview, which of the following would be an appropriate word to describe Jennifer Lopez?",
+        options: [
+          "Smart.",
+          "Innocent.",
+          "Scared.",
+          "Arrogant."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u7-g4",
+    unit: 7,
+    unitTitle: "Unit 7 The Celebrities I Know",
+    type: "Passage",
+    title: "（四）Follow-up Passage（Denis Waitley's Father）",
+    questions: [
+      {
+        id: "u7-g4-q1",
+        text: "What would the speaker usually talk about with his father before he went to sleep every night?",
+        options: [
+          "His successes and failures during the day.",
+          "Classes he took at school.",
+          "Parties he had attended at friends' homes.",
+          "Stories he had read during the day."
+        ],
+        answer: 0
+      },
+      {
+        id: "u7-g4-q2",
+        text: "What was the speaker's father really suggesting when he said, \"Keep your light bright\"?",
+        options: [
+          "That he should not put off his lamp at night.",
+          "That he must remember the dark side of things.",
+          "That he need not be afraid of the dark night.",
+          "That he should look at the positive side of life."
+        ],
+        answer: 3
+      },
+      {
+        id: "u7-g4-q3",
+        text: "Why did the speaker have difficulty understanding his father's words for some time?",
+        options: [
+          "Because his father did not express his ideas clearly.",
+          "Because his father used words that were too complicated.",
+          "Because he was too young to get the real meaning of those words.",
+          "Because those words conveyed an entirely different idea from what he learned at school."
+        ],
+        answer: 2
+      },
+      {
+        id: "u7-g4-q4",
+        text: "What can we infer about the speaker's present opinion of the education given by his father?",
+        options: [
+          "His father's education had little effect on him.",
+          "His father's education method was very special.",
+          "What his father did was no different from what most other men did with their children.",
+          "No definite inference can be made based on this passage."
+        ],
+        answer: 1
+      },
+      {
+        id: "u7-g4-q5",
+        text: "Which of the following would be a good title for the passage?",
+        options: [
+          "A Night with My Father.",
+          "Father's Wishes.",
+          "Father and Son.",
+          "Father's Teachings."
+        ],
+        answer: 3
+      }
+    ]
+  },
+
+  // ======================== Unit 8 ========================
+  {
+    id: "u8-g1",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Conversation",
+    title: "（一）Conversation（身份盗窃访谈）",
+    questions: [
+      {
+        id: "u8-g1-q1",
+        text: "How did Bob suffer identity theft?",
+        options: [
+          "Strangers got the key to his house.",
+          "Strangers learned of his account and insurance information.",
+          "Strangers hacked into his personal sites.",
+          "Strangers mistook his true identity."
+        ],
+        answer: 1
+      },
+      {
+        id: "u8-g1-q2",
+        text: "What makes most US users vulnerable to identity theft?",
+        options: [
+          "They tend to use one password for all accounts.",
+          "Most of the passwords and user names are too short.",
+          "Many people have studied how to be hackers.",
+          "They cannot remember complicated passwords."
+        ],
+        answer: 0
+      },
+      {
+        id: "u8-g1-q3",
+        text: "Which of the following statements is true about \"password crackers\"?",
+        options: [
+          "They are designed by criminals.",
+          "They are often used to protect one's account.",
+          "They can be used to find out one's true name and identity.",
+          "One can easily find them on the Internet."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u8-g2",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Passage",
+    title: "（二）Passage（太空探索）",
+    questions: [
+      {
+        id: "u8-g2-q1",
+        text: "Why do some people think of moving to another planet?",
+        options: [
+          "Because they want to colonize another planet.",
+          "Because environmental problems on the Earth are getting worse.",
+          "Because they cannot live on Earth for a long time.",
+          "Because other planets are much warmer than Earth."
+        ],
+        answer: 1
+      },
+      {
+        id: "u8-g2-q2",
+        text: "What kind of planet do they wish to move to?",
+        options: [
+          "They want to move to a planet where humans have already been to.",
+          "They want to move to a planet similar to Earth.",
+          "They want to move to a planet outside the solar system.",
+          "They want to move to a planet where humans will become another species."
+        ],
+        answer: 1
+      },
+      {
+        id: "u8-g2-q3",
+        text: "What can you infer from the passage you have just heard?",
+        options: [
+          "Scientists haven't found an appropriate planet for humans.",
+          "It is only a dream to inhabit another planet.",
+          "On another planet, humans may not need water or air any more.",
+          "Our life on another planet will be no better than life on Earth."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u8-sc1",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u8-sc1-q1",
+        text: "What does the man imply about John?",
+        options: [
+          "John has a poor memory.",
+          "John shouldn't have quitted studying biology.",
+          "John is talented in art.",
+          "John is used to the crazy study of cloning."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u8-sc2",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u8-sc2-q1",
+        text: "What does the woman mean?",
+        options: [
+          "The new medicine's effectiveness hasn't been proved.",
+          "The woman is not sure of what the man said.",
+          "The woman doesn't know if she should look at the report.",
+          "The woman knows a lot about the doctor's conclusions."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u8-sc3",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u8-sc3-q1",
+        text: "What does the man think of the movie The Sixth Day?",
+        options: [
+          "He is fascinated by the unusual movie.",
+          "He is surprised by the movie's dialogue.",
+          "He doesn't think much of the movie.",
+          "He thinks the story is too far from real life."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u8-sc4",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u8-sc4-q1",
+        text: "What are the two speakers doing?",
+        options: [
+          "The woman is introducing a campus radio station to the man.",
+          "They are talking about the development of computers.",
+          "The woman is asking the man about John von Neumann.",
+          "The woman is interviewing the man about who he looks up to."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u8-sc5",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u8-sc5-q1",
+        text: "What is the woman probably going to do next?",
+        options: [
+          "She might go visit the Physics Museum.",
+          "She might buy the journal Our World.",
+          "She might join the Physics Club.",
+          "She might take the course of Physics next week."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u8-g4",
+    unit: 8,
+    unitTitle: "Unit 8 Probing into Science",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（博物馆音频导览）",
+    questions: [
+      {
+        id: "u8-g4-q1",
+        text: "What is mainly talked about in the conversation?",
+        options: [
+          "How to fully understand the artwork.",
+          "A new audio guide service.",
+          "The rules for the use of cellphones.",
+          "A story about the Norton Museum of Art."
+        ],
+        answer: 1
+      },
+      {
+        id: "u8-g4-q2",
+        text: "Which of the following statements is true?",
+        options: [
+          "Most museums don't make any rules about using cellphones.",
+          "Most museums prohibit the use of cellphones inside their premises.",
+          "All museums allow visitors to use cellphones anytime.",
+          "All museums encourage visitors to dial in."
+        ],
+        answer: 1
+      },
+      {
+        id: "u8-g4-q3",
+        text: "Who might introduce the artwork to the visitors?",
+        options: [
+          "Their art teachers.",
+          "Their personal guide.",
+          "The artist of the work.",
+          "The staff in the museum."
+        ],
+        answer: 2
+      },
+      {
+        id: "u8-g4-q4",
+        text: "What is the purpose of the audio guide?",
+        options: [
+          "To help visitors understand the artwork better.",
+          "To help visitors know the museum in detail.",
+          "To help artists know the evaluations of their work.",
+          "To help staff manage the museum more easily."
+        ],
+        answer: 0
+      },
+      {
+        id: "u8-g4-q5",
+        text: "What do the two speakers think of the new service offered in the museum?",
+        options: [
+          "They both feel excited and curious about it.",
+          "They are not very interested in it.",
+          "They think the guide is very friendly to its users.",
+          "They are worried about the trouble caused by the use of cellphone."
+        ],
+        answer: 0
+      }
+    ]
+  },
+
+  // ======================== Unit 9 ========================
+  {
+    id: "u9-g1",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Conversation",
+    title: "（一）Conversation（美容沙龙访谈）",
+    questions: [
+      {
+        id: "u9-g1-q1",
+        text: "What is the relationship between the two speakers?",
+        options: [
+          "Sales assistant and customer.",
+          "Boss and secretary.",
+          "Journalist and interviewee.",
+          "Friends."
+        ],
+        answer: 2
+      },
+      {
+        id: "u9-g1-q2",
+        text: "Why have Chinese women begun to care more about their appearances?",
+        options: [
+          "Because they are influenced by Western ideas.",
+          "Because their bosses have asked them to do so.",
+          "Because it's comfortable to do facial massotherapy.",
+          "Because of their better-off lives and pursuit of beauty."
+        ],
+        answer: 3
+      },
+      {
+        id: "u9-g1-q3",
+        text: "Who played an important role in changing the woman's mind?",
+        options: [
+          "Her elder sister.",
+          "A friend of hers.",
+          "Her supervisor.",
+          "A beauty parlour worker."
+        ],
+        answer: 1
+      },
+      {
+        id: "u9-g1-q4",
+        text: "What do you think of the woman?",
+        options: [
+          "She is conservative and obstinate.",
+          "She is careful and enthusiastic.",
+          "She is energetic and fashionable.",
+          "She is critical and flexible."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u9-g2",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Passage",
+    title: "（二）Passage（英国青少年时尚）",
+    questions: [
+      {
+        id: "u9-g2-q1",
+        text: "Why would you be surprised when you come to the UK, according to the passage?",
+        options: [
+          "Because people there have very different appearances.",
+          "Because people there are behind the times.",
+          "Because the architecture there is very modern.",
+          "Because the young people there are very fashionable."
+        ],
+        answer: 3
+      },
+      {
+        id: "u9-g2-q2",
+        text: "Why are outsiders shocked by the piercings on the teenagers?",
+        options: [
+          "Because they don't wear rings on their ears.",
+          "Because they wear rings on their toes.",
+          "Because they wear rings in unusual places on their bodies.",
+          "Because piercings appear on their whole bodies."
+        ],
+        answer: 2
+      },
+      {
+        id: "u9-g2-q3",
+        text: "Which of the following is the \"glamour\" look?",
+        options: [
+          "They dye their hair and wear T-shirts from India.",
+          "They wear T-shirts and long trousers.",
+          "They wear T-shirts of their favourite band and tight jeans.",
+          "They wear dresses with butterflies or flowers printed on them."
+        ],
+        answer: 0
+      },
+      {
+        id: "u9-g2-q4",
+        text: "What does a \"rocker\" girl look like?",
+        options: [
+          "A girl wearing a T-shirt from India, and with metallic bags.",
+          "A girl wearing a T-shirt from India and trousers.",
+          "A girl wearing a T-shirt with a tie of hot colours.",
+          "A girl wearing a T-shirt of her favourite band, as well as large and metallic jewellery."
+        ],
+        answer: 3
+      },
+      {
+        id: "u9-g2-q5",
+        text: "What's the speaker's suggestion?",
+        options: [
+          "While in Rome, do as the Romans do.",
+          "As a young person, you should follow the UK fashion.",
+          "Try to experience a different lifestyle in the UK.",
+          "Choose clothes that you think are comfortable."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u9-sc1",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u9-sc1-q1",
+        text: "What do we learn about Jean?",
+        options: [
+          "Jean is not fashion-conscious.",
+          "Jean saw her sister downtown yesterday.",
+          "Jean and her sister spend a lot of time together.",
+          "Jean isn't a good buyer of dresses like her sister."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u9-sc2",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u9-sc2-q1",
+        text: "What does the man mean?",
+        options: [
+          "He didn't like the fashion show last night.",
+          "He thinks it pretty for the models to wear nightgowns.",
+          "He thinks the models gave a good performance.",
+          "He thinks the woman should take part in the fashion show."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u9-sc3",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u9-sc3-q1",
+        text: "What can we infer from the dialogue?",
+        options: [
+          "The man and woman have the same attitude to clothes.",
+          "The woman likes to follow fashion.",
+          "The man is laughing at the woman.",
+          "The woman's clothes are out of date."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u9-sc4",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u9-sc4-q1",
+        text: "What attitude does the man hold toward the ancient dress?",
+        options: [
+          "He thinks it's out of date.",
+          "He doesn't think modern women would like to wear clothes like that.",
+          "He thinks it's wonderful.",
+          "He likes the colour but not the style."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u9-sc5",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u9-sc5-q1",
+        text: "What can be inferred from the conversation?",
+        options: [
+          "The two speakers agree the Oscars ceremony is a big event.",
+          "The woman thinks it worthwhile to see the Academy Awards.",
+          "The man believes the Oscars ceremony provides a chance for stars to show off.",
+          "The woman has a job related to dress design."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u9-g4",
+    unit: 9,
+    unitTitle: "Unit 9 Clothes Make the Man",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（理财与购物）",
+    questions: [
+      {
+        id: "u9-g4-q1",
+        text: "Why does Jack do window-shopping?",
+        options: [
+          "Because he has used up all his salary.",
+          "Because he thinks it makes him relaxed.",
+          "Because he likes window-shopping more than anything else.",
+          "Because he is window-shopping while waiting for a friend."
+        ],
+        answer: 0
+      },
+      {
+        id: "u9-g4-q2",
+        text: "What do you know about Molly?",
+        options: [
+          "She's always been good with money.",
+          "She has never been good with money.",
+          "She doesn't save money.",
+          "She used to be a bad saver, like Jack."
+        ],
+        answer: 3
+      },
+      {
+        id: "u9-g4-q3",
+        text: "What advice is given to help control spending?",
+        options: [
+          "Earning more money.",
+          "Opening another bank account for savings.",
+          "Opening another bank account for spending.",
+          "Finding a better job."
+        ],
+        answer: 1
+      },
+      {
+        id: "u9-g4-q4",
+        text: "How much money does Molly save every month?",
+        options: [
+          "10% of her salary.",
+          "20% of her salary.",
+          "30% of her salary.",
+          "40% of her salary."
+        ],
+        answer: 2
+      },
+      {
+        id: "u9-g4-q5",
+        text: "What can be inferred from the passage?",
+        options: [
+          "Jack likes shopping when he gets paid.",
+          "Molly has made a plan for Jack and it works.",
+          "Jack will not listen to Molly's advice because it is impractical.",
+          "Jack may listen to Molly's advice and do his best to save money."
+        ],
+        answer: 3
+      }
+    ]
+  },
+
+  // ======================== Unit 10 ========================
+  {
+    id: "u10-g1",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Conversation",
+    title: "（一）Conversation（玛雅宫殿）",
+    questions: [
+      {
+        id: "u10-g1-q1",
+        text: "Where was the Mayan Palace?",
+        options: [
+          "In the tropical rainforest in Guatemala.",
+          "In the middle of Mexico.",
+          "South of Honduras.",
+          "In Panama."
+        ],
+        answer: 0
+      },
+      {
+        id: "u10-g1-q2",
+        text: "What is true about the ancient Mayans according to the passage?",
+        options: [
+          "They lost contact with the outside world.",
+          "They filled their teeth with gold.",
+          "They liked precious stones and were prosperous.",
+          "They liked to invade other nations."
+        ],
+        answer: 2
+      },
+      {
+        id: "u10-g1-q3",
+        text: "What can you infer from the passage?",
+        options: [
+          "The Mayans put more emphasis on human relationships.",
+          "The Mayan city has been prosperous until now.",
+          "The Mayans usually took up agriculture.",
+          "The Mayans lived peacefully for hundreds of years."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u10-g2",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Passage",
+    title: "（二）Passage（百慕大三角）",
+    questions: [
+      {
+        id: "u10-g2-q1",
+        text: "Where is the Bermuda Triangle located?",
+        options: [
+          "In the western Atlantic.",
+          "In the eastern Atlantic.",
+          "Between Maine and Bermuda.",
+          "Between Bermuda and Rich island."
+        ],
+        answer: 0
+      },
+      {
+        id: "u10-g2-q2",
+        text: "Why is the Bermuda Triangle one of the greatest mysteries of the world?",
+        options: [
+          "Because there is an unexplained light found in the area.",
+          "Because nobody knows the reason why this mystery occurs there.",
+          "Because there are only broken parts of ships and planes with nobody in them.",
+          "Because there is no signal whenever ships or planes cross this area."
+        ],
+        answer: 1
+      },
+      {
+        id: "u10-g2-q3",
+        text: "How many ships and planes have disappeared since 1945?",
+        options: [
+          "100 ships and over 1,000 planes.",
+          "About 100 ships and planes.",
+          "Nearly 100 ships and planes.",
+          "More than 100 ships and planes."
+        ],
+        answer: 3
+      },
+      {
+        id: "u10-g2-q4",
+        text: "What did Columbus note about this area five centuries ago according to the passage?",
+        options: [
+          "A curious loss of bearings.",
+          "A curious phenomenon of ships swirling in the sea.",
+          "A curious white light.",
+          "A monster in the sea."
+        ],
+        answer: 2
+      },
+      {
+        id: "u10-g2-q5",
+        text: "What can you infer from the passage?",
+        options: [
+          "The Bermuda Triangle phenomenon has something to do with the weather.",
+          "Nobody has ever before picked up an SOS message in this part of the Bermuda Sea.",
+          "The Bermuda Triangle phenomenon is the most mysterious in the world.",
+          "The cause for this mystery has still not been found."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u10-sc1",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u10-sc1-q1",
+        text: "What is true about Mary?",
+        options: [
+          "She is a librarian.",
+          "She likes the story The Bermuda Triangle.",
+          "She probably has the book.",
+          "She owns a bookstore."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u10-sc2",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u10-sc2-q1",
+        text: "What does the woman mean?",
+        options: [
+          "ET is popular among the young.",
+          "The mystery of outer space is attractive.",
+          "She doesn't believe in the existence of ET.",
+          "She agrees with the man."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u10-sc3",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u10-sc3-q1",
+        text: "Where is the camp?",
+        options: [
+          "A 13-minutes walk by the river.",
+          "By the stone forest.",
+          "A 30-minute walk by the river.",
+          "Near the picnic area."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u10-sc4",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u10-sc4-q1",
+        text: "What does the man want to do?",
+        options: [
+          "To help Jenny study.",
+          "To invite Jenny to a movie.",
+          "To talk with Jenny about Steven Spielberg.",
+          "To study biology with Jenny."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u10-sc5",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u10-sc5-q1",
+        text: "What are they doing?",
+        options: [
+          "They are sailing the sea.",
+          "They are talking about a dream.",
+          "They are driving by the Bermuda Hotel.",
+          "They are risking their lives to cross the Bermuda Triangle."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u10-g4",
+    unit: 10,
+    unitTitle: "Unit 10 Travelling in the World's Mysteries",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（尼斯湖水怪）",
+    questions: [
+      {
+        id: "u10-g4-q1",
+        text: "When was the first recorded sighting of the Loch Ness Monster?",
+        options: [
+          "In the year 565.",
+          "In the year 655.",
+          "In the 1920s.",
+          "In the 1930s."
+        ],
+        answer: 0
+      },
+      {
+        id: "u10-g4-q2",
+        text: "Who was the first witness?",
+        options: [
+          "A businessman.",
+          "A tour guide.",
+          "A priest.",
+          "A local farmer."
+        ],
+        answer: 2
+      },
+      {
+        id: "u10-g4-q3",
+        text: "What was the hard evidence that the monster appeared in 1960?",
+        options: [
+          "A picture taken by a witness proved it.",
+          "Someone filmed the monster.",
+          "There was scientific proof.",
+          "A group of people saw it at the same time."
+        ],
+        answer: 1
+      },
+      {
+        id: "u10-g4-q4",
+        text: "Which of the following is NOT true about the Loch Ness Monster according to the dialogue?",
+        options: [
+          "It was a large black object.",
+          "It looked like a boat.",
+          "It looked like a bus.",
+          "It was a whale-like object."
+        ],
+        answer: 2
+      },
+      {
+        id: "u10-g4-q5",
+        text: "What is mainly talked about in the conversation?",
+        options: [
+          "The description of the Loch Ness Monster.",
+          "Scientific proof of the mysterious Loch Ness Monster.",
+          "The origin of the Loch Ness Monster.",
+          "The Loch Ness Monster according to some witnesses."
+        ],
+        answer: 3
+      }
+    ]
+  },
+
+  // ======================== Unit 11 ========================
+  {
+    id: "u11-g1",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Conversation",
+    title: "（一）Conversation（爱丁堡之旅）",
+    questions: [
+      {
+        id: "u11-g1-q1",
+        text: "Why did Professor Wang go to the University of Edinburgh?",
+        options: [
+          "Because he wanted to see the castles and museums there.",
+          "Because he was supposed to give a lecture there.",
+          "Because he planned to attend lectures there.",
+          "Because he promised to meet his student there."
+        ],
+        answer: 1
+      },
+      {
+        id: "u11-g1-q2",
+        text: "What amazed Professor Wang about Edinburgh?",
+        options: [
+          "There are many students interested in Chinese folklore.",
+          "There are many international students at the University of Edinburgh.",
+          "There are many places of interest in the city.",
+          "There are many beautiful lakes in the city."
+        ],
+        answer: 2
+      },
+      {
+        id: "u11-g1-q3",
+        text: "What do we know about Nick from the conversation?",
+        options: [
+          "He was Professor Wang's student.",
+          "He liked travelling to different places.",
+          "He had been to Edinburgh.",
+          "He was from England."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u11-g2",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Passage",
+    title: "（二）Passage（迪士尼公司）",
+    questions: [
+      {
+        id: "u11-g2-q1",
+        text: "According to the passage, what happened in 1928?",
+        options: [
+          "The Disney brothers started their own company.",
+          "The Disney brothers began to produce cartoon films.",
+          "The Disney brothers produced the cartoon character Mickey Mouse.",
+          "The Disney brothers began to sell cartoon products."
+        ],
+        answer: 2
+      },
+      {
+        id: "u11-g2-q2",
+        text: "Why was Mr. Eisner removed from the position of chairman and chief executive?",
+        options: [
+          "Because Disney company hadn't reached its goals.",
+          "Because Mr. Eisner took a bribe.",
+          "Because about 45 percent of Disney shareholders voted against him.",
+          "Because Disney's new characters were not popular."
+        ],
+        answer: 2
+      },
+      {
+        id: "u11-g2-q3",
+        text: "What is mainly talked about in the passage?",
+        options: [
+          "How the Disney company grew into a media company.",
+          "Why the Disney Company changed its top executive.",
+          "Why the Disney Company opened Disneyland.",
+          "How the Disney brothers started their company."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u11-sc1",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u11-sc1-q1",
+        text: "Where will the woman go on Saturday?",
+        options: [
+          "Go on a trip.",
+          "Stay at home.",
+          "Attend a party.",
+          "Visit a museum."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u11-sc2",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u11-sc2-q1",
+        text: "What does the woman mean?",
+        options: [
+          "The woman had a pleasant trip two weeks ago.",
+          "The woman prefers skating to going camping.",
+          "The woman implies that the trip would be dull without Jack.",
+          "The woman doesn't think Jack was a good camping companion."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u11-sc3",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u11-sc3-q1",
+        text: "What happened last night?",
+        options: [
+          "The man left the show in a luxury car.",
+          "Four contestants failed to win prizes.",
+          "The woman missed the show.",
+          "Five contestants won cars."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u11-sc4",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u11-sc4-q1",
+        text: "What does the woman imply?",
+        options: [
+          "She doesn't like jazz music.",
+          "It is a long way to the record store.",
+          "She only likes jazz music.",
+          "She likes jazz music the best."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u11-sc5",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u11-sc5-q1",
+        text: "What does the man mean?",
+        options: [
+          "He likes dancing very much.",
+          "He doesn't like dancing anymore.",
+          "He has too much work to do.",
+          "He is good at dancing."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u11-g4",
+    unit: 11,
+    unitTitle: "Unit 11 Let's Entertain Ourselves!",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation（成龙访谈）",
+    questions: [
+      {
+        id: "u11-g4-q1",
+        text: "What role did Jackie Chan play in his last movie, according to this dialogue?",
+        options: [
+          "A policeman.",
+          "An Indian.",
+          "A chef.",
+          "A killer."
+        ],
+        answer: 2
+      },
+      {
+        id: "u11-g4-q2",
+        text: "Which part of his body did Jackie Chan injure during the film?",
+        options: [
+          "He hurt his ankle.",
+          "He hurt his leg.",
+          "He hurt his arm.",
+          "He hurt his neck."
+        ],
+        answer: 3
+      },
+      {
+        id: "u11-g4-q3",
+        text: "Why does Wayne say Hollywood has stolen so much from Jackie Chan movies?",
+        options: [
+          "Because he wants to show how great Jackie Chan movies are.",
+          "Because he thinks Hollywood movies are inferior to Jackie Chan movies.",
+          "Because he wants to show how modest Jackie Chan is.",
+          "Because he wants to express his thanks to Jackie Chan."
+        ],
+        answer: 0
+      },
+      {
+        id: "u11-g4-q4",
+        text: "Why does Jackie Chan appreciate Jodie Foster?",
+        options: [
+          "Because Jodie is a great actress.",
+          "Because Jodie is a great director.",
+          "Because Jodie is talented both as an actress and director.",
+          "Because Jodie has great personal charm in film circles."
+        ],
+        answer: 2
+      },
+      {
+        id: "u11-g4-q5",
+        text: "What is Jackie Chan's attitude toward The Godfather?",
+        options: [
+          "He thinks it's his favourite movie.",
+          "He likes it, but it's a bit violent.",
+          "He thinks it's not as good as The Sound of Music.",
+          "He dislikes it."
+        ],
+        answer: 2
+      }
+    ]
+  },
+
+  // ======================== Unit 12 ========================
+  {
+    id: "u12-g1",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Conversation",
+    title: "（一）Conversation（奥运会相关）",
+    questions: [
+      {
+        id: "u12-g1-q1",
+        text: "What is the origin of the Olympic Games?",
+        options: [
+          "It is a “Holy Land” of sports.",
+          "The Olympic Games were held every five years.",
+          "The first Ancient Olympic Games were held in Olympia.",
+          "Olympian people held the first Olympic Games."
+        ],
+        answer: 2
+      },
+      {
+        id: "u12-g1-q2",
+        text: "When were the first Ancient Olympics held?",
+        options: [
+          "In 667 BC.",
+          "In 776 BC.",
+          "In 896 AD.",
+          "In 918 AD."
+        ],
+        answer: 1
+      },
+      {
+        id: "u12-g1-q3",
+        text: "Which of the following is true about the Ancient Olympics?",
+        options: [
+          "All the participants were native Greeks.",
+          "Women were allowed to take part in the games.",
+          "People from other places participated in the games.",
+          "There was only one event at the first Ancient Olympics."
+        ],
+        answer: 0
+      },
+      {
+        id: "u12-g1-q4",
+        text: "When were the first modern Olympic Games held?",
+        options: [
+          "In 1900.",
+          "In 1896.",
+          "In 1889.",
+          "In 1916."
+        ],
+        answer: 1
+      },
+      {
+        id: "u12-g1-q5",
+        text: "How did Michael get his ticket for the 2008 Beijing Olympic Games?",
+        options: [
+          "He bought it through a distribution agency in the US.",
+          "He was given a ticket by a friend in Beijing.",
+          "He telephoned to place an order in advance.",
+          "He booked a ticket on a website and got it through a ballot."
+        ],
+        answer: 3
+      }
+    ]
+  },
+  {
+    id: "u12-g2",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Passage",
+    title: "（二）Passage（The First World Cup）",
+    questions: [
+      {
+        id: "u12-g2-q1",
+        text: "When was the first World Cup played?",
+        options: [
+          "In May 1928.",
+          "In July 1929.",
+          "In August 1930.",
+          "In June 1918."
+        ],
+        answer: 0
+      },
+      {
+        id: "u12-g2-q2",
+        text: "Where was the first World Cup played?",
+        options: [
+          "In Holland.",
+          "In Spain.",
+          "In Brazil.",
+          "In Uruguay."
+        ],
+        answer: 3
+      },
+      {
+        id: "u12-g2-q3",
+        text: "Which of these statements about the first World Cup is not true?",
+        options: [
+          "Most of the teams came from South America.",
+          "The South American teams were the strongest.",
+          "All the matches were played in the same stadium.",
+          "The European teams did not play badly."
+        ],
+        answer: 2
+      },
+      {
+        id: "u12-g2-q4",
+        text: "What was the score after the first 45 minutes of the final?",
+        options: [
+          "Argentina 2-1 Uruguay.",
+          "Argentina 1-2 Uruguay.",
+          "Argentina 4-2 Uruguay.",
+          "Argentina 2-4 Uruguay."
+        ],
+        answer: 0
+      },
+      {
+        id: "u12-g2-q5",
+        text: "What is the best definition of the phrase \"a game of two halves\"?",
+        options: [
+          "A different ball should be used in each half of the match.",
+          "Anything can happen in football.",
+          "Players shouldn't argue with the referee.",
+          "Each team should use its own ball for part of the match."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u12-sc1",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 1",
+    questions: [
+      {
+        id: "u12-sc1-q1",
+        text: "What does the man imply?",
+        options: [
+          "Linda should be careful when taking aspirin.",
+          "Linda should wait until more patients try the medicine first.",
+          "Aspirin is useless for Linda’s headache.",
+          "Aspirin is the drug that Linda needs after swimming."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u12-sc2",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 2",
+    questions: [
+      {
+        id: "u12-sc2-q1",
+        text: "What is the woman doing?",
+        options: [
+          "The woman is on a diet.",
+          "The woman is looking for her lost pounds over the Christmas break.",
+          "The woman is preparing a Christmas dinner.",
+          "The woman is designing her own clothes."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u12-sc3",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 3",
+    questions: [
+      {
+        id: "u12-sc3-q1",
+        text: "What is the woman’s suggestion?",
+        options: [
+          "A bicycle is not a good gift for their son and they should buy something else.",
+          "Before buying a bicycle helmet, they should make sure that it fits.",
+          "They should pick up their son first and then go to buy a bicycle.",
+          "They should buy a bicycle helmet and keep it a secret."
+        ],
+        answer: 1
+      }
+    ]
+  },
+  {
+    id: "u12-sc4",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 4",
+    questions: [
+      {
+        id: "u12-sc4-q1",
+        text: "What reason does the man give for using illegal drugs?",
+        options: [
+          "Most athletes don’t have that competitive edge in their training.",
+          "Nearly one third of American athletes are very anxious to win.",
+          "To have that competitive edge, many sportspeople resort to drugs.",
+          "Many athletes use illegal drugs because everyone uses them."
+        ],
+        answer: 2
+      }
+    ]
+  },
+  {
+    id: "u12-sc5",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Short Conversation",
+    title: "（三）Follow-up Short Conversation 5",
+    questions: [
+      {
+        id: "u12-sc5-q1",
+        text: "What does the woman imply?",
+        options: [
+          "The man should stick to what he’s doing.",
+          "The man should take up a new hobby.",
+          "The man should stop playing table tennis.",
+          "The man should discover the cause of his failure."
+        ],
+        answer: 0
+      }
+    ]
+  },
+  {
+    id: "u12-g4",
+    unit: 12,
+    unitTitle: "Unit 12 I'm a Sports Fan",
+    type: "Longer Conversation",
+    title: "（四）Follow-up Longer Conversation",
+    questions: [
+      {
+        id: "u12-g4-q1",
+        text: "What did the first modern Olympics not allow?",
+        options: [
+          "It didn’t allow non-Greek people to be at the games.",
+          "It didn’t allow ball games, such as basketball and football.",
+          "It didn’t allow women to participate in the games.",
+          "It didn’t allow children to participate in the games."
+        ],
+        answer: 2
+      },
+      {
+        id: "u12-g4-q2",
+        text: "Who composed the “Olympic Vow”?",
+        options: [
+          "The athlete from the host city.",
+          "The host city wrote the lines.",
+          "It was written by the Olympic Committee.",
+          "It was composed by the man who started the modern Olympics."
+        ],
+        answer: 3
+      },
+      {
+        id: "u12-g4-q3",
+        text: "When did the practice of reciting the “Olympic Vow” and raising the Olympic flag start?",
+        options: [
+          "In 1938.",
+          "At the 7th games.",
+          "In 1918.",
+          "At the 3rd games."
+        ],
+        answer: 1
+      },
+      {
+        id: "u12-g4-q4",
+        text: "Which of the following is true about the Olympic flag?",
+        options: [
+          "It is passed down from one host city to another.",
+          "It was designed by the first IOC president.",
+          "It is raised at all the opening ceremonies of the Olympics.",
+          "The original flag was stolen in a host city."
+        ],
+        answer: 0
+      },
+      {
+        id: "u12-g4-q5",
+        text: "How did the International Olympic Committee acquire the present Olympic flag?",
+        options: [
+          "The IOC made it in Belgium.",
+          "The IOC made another flag after the original one was stolen.",
+          "Each host city makes one and gives it to the IOC after the games are over.",
+          "The IOC got the flag as a present when the games were held in Belgium."
+        ],
+        answer: 3
+      }
+    ]
+  }
+];
+
+</script>
+  <script>
+const ANSWER_ZH = {
+  // Unit 1
+  "u1-g1-q1": "她认为网瘾和毒瘾、烟瘾一样严重。",
+  "u1-g1-q2": "网瘾患者包括儿童和成年人。",
+  "u1-g1-q3": "有些人可能会因为金钱问题陷入麻烦。",
+  "u1-g1-q4": "网瘾需要被严肃对待并妥善治疗。",
+  "u1-g2-q1": "他觉得其他男孩的好胜心太强了。",
+  "u1-g2-q2": "他认为跳舞是业余时间放松的一种方式。",
+  "u1-g2-q3": "爱好本应给人带来快乐。",
+  "u1-g2-q4": "说话人只是想玩得开心。",
+  "u1-sc1-q1": "他认为可以从好爱好中学到技能。",
+  "u1-sc2-q1": "斯蒂芬从他的爱好中学会了做事有条理。",
+  "u1-sc3-q1": "罗伊钓鱼真正的兴趣在于独自坐着什么也不做。",
+  "u1-sc4-q1": "尽管遇到巨大困难，这位农民仍坚持自己的爱好。",
+  "u1-sc5-q1": "她认为每一种成瘾都一样糟糕。",
+  "u1-g4-q1": "马克沉迷于网络游戏。",
+  "u1-g4-q2": "罗恩不是严重的网游成瘾者。",
+  "u1-g4-q3": "格洛丽亚希望马克能控制自己玩游戏。",
+  "u1-g4-q4": "罗恩认为赌博比玩游戏危害更大。",
+  "u1-g4-q5": "一些游戏成瘾者在一起玩时会交到朋友。",
+
+  // Unit 2
+  "u2-g1-q1": "人们通过旅行可以学到很多关于当地人和风俗的知识。",
+  "u2-g1-q2": "通过做对比来把自己的观点说清楚。",
+  "u2-g1-q3": "他们有语言障碍，并且有点害怕。",
+  "u2-sc1-q1": "夫妻。",
+  "u2-sc2-q1": "度假反而更让人疲惫。",
+  "u2-sc3-q1": "这位女士正在为她的巴士旅行收拾行李。",
+  "u2-sc4-q1": "那辆巴士太破旧、太不舒服了。",
+  "u2-sc5-q1": "大约 3 小时。",
+  "u2-g3-q1": "那里有种类繁多的动物。",
+  "u2-g3-q2": "游客不允许在那里给野生动物拍照。",
+  "u2-g3-q3": "去骑马。",
+  "u2-g3-q4": "它肯定是一个著名的间歇泉。",
+  "u2-g3-q5": "扑灭篝火。",
+
+  // Unit 3
+  "u3-g1-q1": "他原以为写作靠自己练习就行。",
+  "u3-g1-q2": "一个人的思维方式会体现在他的写作中。",
+  "u3-g1-q3": "作者的阅读能力。",
+  "u3-g1-q4": "如何将写作技巧付诸实践。",
+  "u3-g1-q5": "他将报名参加论文写作课程。",
+  "u3-g2-q1": "她将在周三庆祝自己的 95 岁生日。",
+  "u3-g2-q2": "她正在攻读宗教学学士学位。",
+  "u3-g2-q3": "她在网上完成了一些课程。",
+  "u3-g2-q4": "她的儿子和其他人将为她举办生日派对。",
+  "u3-g2-q5": "诺拉·奥克斯作为终身学习者树立了了不起的榜样。",
+  "u3-sc1-q1": "他正在参加求职面试。",
+  "u3-sc2-q1": "他建议这位女士继续努力直到做好为止。",
+  "u3-sc3-q1": "去寻求老师的帮助。",
+  "u3-sc4-q1": "他想终生不断学习。",
+  "u3-sc5-q1": "这位男士的想法根本不可行。",
+  "u3-g4-q1": "嗅觉（闻）。",
+  "u3-g4-q2": "它意味着用自己最喜欢的方式获取知识。",
+  "u3-g4-q3": "特德喜欢与他人讨论。",
+  "u3-g4-q4": "因为迈克曾经拆开过一台电脑来观察。",
+  "u3-g4-q5": "不同的人应该培养适合自己的学习方式。",
+  "u3-g5-q1": "因为他们参加了一个特殊的吃苦训练营。",
+  "u3-g5-q2": "种菜。",
+  "u3-g5-q3": "遥远的山区。",
+  "u3-g5-q4": "吃苦训练营可以是儿童教育的重要组成部分。",
+  "u3-g5-q5": "他们喜欢组织吃苦训练营的想法并表示支持。",
+
+  // Unit 4
+  "u4-g1-q1": "他担心自己的字不会给儿子留下好印象。",
+  "u4-g1-q2": "孩子们花很多时间在电脑上。",
+  "u4-g1-q3": "呼吁更多人重视手写书法。",
+  "u4-g1-q4": "大多数人的字比他们父母的差。",
+  "u4-g2-q1": "全球销量下滑。",
+  "u4-g2-q2": "玩具需要具有魔力和创意。",
+  "u4-g2-q3": "因为芭比代表了一种过时的女性形象。",
+  "u4-g2-q4": "芭比娃娃可能会从市场上消失。",
+  "u4-g2-q5": "芭比品牌将拓展到其他娱乐领域。",
+  "u4-sc1-q1": "这位女士对电视上广告太多感到不满。",
+  "u4-sc2-q1": "他对照片中呈现的城市历史感兴趣。",
+  "u4-sc3-q1": "它是关于从个人肢体动作中看出的性格。",
+  "u4-sc4-q1": "这位男士是巴西人。",
+  "u4-sc5-q1": "他想让自己的身体更强壮。",
+  "u4-g4-q1": "文化冲击是由对社会环境感到陌生引起的。",
+  "u4-g4-q2": "他可能会感到焦虑、不安和沮丧。",
+  "u4-g4-q3": "他认为光靠上课无法足够好地了解当地文化。",
+  "u4-g4-q4": "大多数当地风俗是通过社会生活学到的。",
+  "u4-g4-q5": "人们可以一步步学会融入新文化。",
+
+  // Unit 5
+  "u5-g1-q1": "了解“仁人家园”组织的相关信息。",
+  "u5-g1-q2": "这段经历给她的生活带来了很多改变。",
+  "u5-g1-q3": "这是履行公民义务去帮助他人的难得机会。",
+  "u5-g1-q4": "为他人尽一份力能让我们的世界变得更美好。",
+  "u5-g1-q5": "因为威尔伯选择向她询问所需的信息。",
+  "u5-g2-q1": "他能感同身受（体会说话人的感受）。",
+  "u5-g2-q2": "告诉说话人他随时愿意提供帮助。",
+  "u5-g2-q3": "一个善举能给有需要的人带来温暖。",
+  "u5-sc1-q1": "她昨天没有去参加派对。",
+  "u5-sc2-q1": "他们一上飞机引擎就启动了。",
+  "u5-sc3-q1": "杰森可以改天再参加考试。",
+  "u5-sc4-q1": "振作起来，你很快就能找到工作。",
+  "u5-sc5-q1": "他一路上都被这位女士的母亲批评。",
+  "u5-g4-q1": "他是进入太空年龄最大的宇航员。",
+  "u5-g4-q2": "研究人类如何以及为何衰老。",
+  "u5-g4-q3": "他的旅行暗示了老年人应当采取怎样的生活态度。",
+  "u5-g4-q4": "他很喜欢喝酒。",
+  "u5-g4-q5": "格伦先生航天飞机太空之行的意义。",
+
+  // Unit 6
+  "u6-g1-q1": "在动物园里看到野生动物。",
+  "u6-g1-q2": "如今的动物园是野生动物的良好栖息地。",
+  "u6-g1-q3": "防止濒危动物灭绝。",
+  "u6-g2-q1": "它们是对物种的威胁。",
+  "u6-g2-q2": "它能让人认识到保护动物的重要性。",
+  "u6-g2-q3": "做社区服务能提醒公民保护动物的责任。",
+  "u6-sc1-q1": "如何保护自然界的水和树木。",
+  "u6-sc2-q1": "让人们自愿捐款是个好主意。",
+  "u6-sc3-q1": "路易斯安那州的龙卷风导致 50 人遇难。",
+  "u6-sc4-q1": "他觉得在医学研究中使用动物是必要的。",
+  "u6-sc5-q1": "两位说话人对最大的污染问题看法不同。",
+  "u6-g4-q1": "可以做很多事情来保护环境。",
+  "u6-g4-q2": "匀速驾驶有助于保护臭氧层。",
+  "u6-g4-q3": "因为他们使用的一次性产品太多了。",
+  "u6-g4-q4": "购买一个特殊的“低流量”淋浴喷头。",
+  "u6-g4-q5": "人们可以采取哪些做法来减少污染。",
+
+  // Unit 7
+  "u7-g1-q1": "他在事业和个人生活上都取得了很大成就。",
+  "u7-g1-q2": "四次。",
+  "u7-g1-q3": "他从小就一直喜欢看邦德电影。",
+  "u7-g1-q4": "布鲁斯南拍了一场打斗戏。",
+  "u7-g1-q5": "相比父亲的表演，他对汽车更感兴趣。",
+  "u7-sc1-q1": "迈克尔·乔丹既是人名也是一个商标品牌。",
+  "u7-sc2-q1": "他是一位成功的商人。",
+  "u7-sc3-q1": "他通过努力工作很快取得了成功。",
+  "u7-sc4-q1": "姚明的球队本不该在第一轮就输掉。",
+  "u7-sc5-q1": "在生活中保持精力充沛的一种方法。",
+  "u7-g3-q1": "在短时间内有那么多好事发生在了詹妮弗·洛佩兹身上。",
+  "u7-g3-q2": "她住的地方犯罪率很高，但当时她并没有意识到。",
+  "u7-g3-q3": "她没有觉得自己处于劣势。",
+  "u7-g3-q4": "她打算投身商界（做生意）。",
+  "u7-g3-q5": "精明的／聪明的。",
+  "u7-g4-q1": "他白天遇到的成功与失败。",
+  "u7-g4-q2": "他应该看到生活积极的一面。",
+  "u7-g4-q3": "因为他当时太小，无法理解那些话的真正含义。",
+  "u7-g4-q4": "他父亲的教育方式非常特别。",
+  "u7-g4-q5": "父亲的教诲。",
+
+  // Unit 8
+  "u8-g1-q1": "陌生人获取了他的账户和保险信息。",
+  "u8-g1-q2": "他们倾向于所有账户都用同一个密码。",
+  "u8-g1-q3": "在网上很容易就能找到它们。",
+  "u8-g2-q1": "因为地球上的环境问题正变得越来越糟。",
+  "u8-g2-q2": "他们想搬到一个与地球相似的星球。",
+  "u8-g2-q3": "科学家尚未找到适合人类居住的星球。",
+  "u8-sc1-q1": "约翰本不该放弃学习生物学。",
+  "u8-sc2-q1": "这种新药的疗效尚未得到证实。",
+  "u8-sc3-q1": "他觉得这部电影不怎么样。",
+  "u8-sc4-q1": "这位女士正在采访男士他最敬佩谁。",
+  "u8-sc5-q1": "她接下来可能会去参观物理博物馆。",
+  "u8-g4-q1": "一项新的语音导览服务。",
+  "u8-g4-q2": "大多数博物馆禁止在馆内使用手机。",
+  "u8-g4-q3": "该作品的艺术家本人。",
+  "u8-g4-q4": "帮助参观者更好地理解艺术作品。",
+  "u8-g4-q5": "他们两人都对此感到兴奋和好奇。",
+
+  // Unit 9
+  "u9-g1-q1": "记者和受访者。",
+  "u9-g1-q2": "因为生活条件变好了以及对美的追求。",
+  "u9-g1-q3": "她的一个朋友。",
+  "u9-g1-q4": "她精力充沛且时尚。",
+  "u9-g2-q1": "因为那里的年轻人非常时尚。",
+  "u9-g2-q2": "因为他们在身体不寻常的部位戴环（穿孔）。",
+  "u9-g2-q3": "她们染发并穿来自印度的 T 恤。",
+  "u9-g2-q4": "穿着自己最喜欢的乐队 T 恤，并佩戴大型金属首饰的女孩。",
+  "u9-g2-q5": "选择你觉得舒服的衣服。",
+  "u9-sc1-q1": "简没有时尚意识（不讲究时尚）。",
+  "u9-sc2-q1": "他认为模特们的表现很不错。",
+  "u9-sc3-q1": "这位女士喜欢追赶潮流。",
+  "u9-sc4-q1": "他觉得它棒极了。",
+  "u9-sc5-q1": "这位女士从事与服装设计相关的工作。",
+  "u9-g4-q1": "因为他已经花光了所有的工资。",
+  "u9-g4-q2": "她过去和杰克一样不善于存钱。",
+  "u9-g4-q3": "再开一个专门用于储蓄的银行账户。",
+  "u9-g4-q4": "她工资的 30%。",
+  "u9-g4-q5": "杰克可能会听取莫莉的建议并尽力存钱。",
+
+  // Unit 10
+  "u10-g1-q1": "在危地马拉的热带雨林里。",
+  "u10-g1-q2": "他们喜爱宝石并且非常富裕繁荣。",
+  "u10-g1-q3": "玛雅人和平生活了数百年。",
+  "u10-g2-q1": "在大西洋西部。",
+  "u10-g2-q2": "因为没人知道这个谜团为何在那里发生。",
+  "u10-g2-q3": "超过 100 艘船只和飞机。",
+  "u10-g2-q4": "一道奇特的白光。",
+  "u10-g2-q5": "这个谜团的原因至今仍未找到。",
+  "u10-sc1-q1": "她很可能拥有那本书。",
+  "u10-sc2-q1": "她不相信外星人的存在。",
+  "u10-sc3-q1": "沿着河边步行 30 分钟。",
+  "u10-sc4-q1": "邀请珍妮去看电影。",
+  "u10-sc5-q1": "他们正在海上航行。",
+  "u10-g4-q1": "公元 565 年。",
+  "u10-g4-q2": "一位牧师／神父。",
+  "u10-g4-q3": "有人拍下了水怪的影片。",
+  "u10-g4-q4": "它看起来像一辆公共汽车。",
+  "u10-g4-q5": "一些目击者描述的尼斯湖水怪。",
+
+  // Unit 11
+  "u11-g1-q1": "因为他要去那里做讲座。",
+  "u11-g1-q2": "那座城市有很多名胜古迹。",
+  "u11-g1-q3": "他来自英格兰。",
+  "u11-g2-q1": "迪士尼兄弟创作出了米老鼠这一卡通形象。",
+  "u11-g2-q2": "因为约 45% 的迪士尼股东投票反对他。",
+  "u11-g2-q3": "迪士尼公司如何成长为一家传媒巨头。",
+  "u11-sc1-q1": "参观博物馆。",
+  "u11-sc2-q1": "这位女士觉得杰克不是个好露营伙伴。",
+  "u11-sc3-q1": "这位女士错过了那个节目。",
+  "u11-sc4-q1": "她不喜欢爵士乐。",
+  "u11-sc5-q1": "他不再喜欢跳舞了。",
+  "u11-g4-q1": "一名厨师。",
+  "u11-g4-q2": "他伤到了脖子。",
+  "u11-g4-q3": "因为他想说明成龙的电影有多棒。",
+  "u11-g4-q4": "因为朱迪作为演员和导演都很有才华。",
+  "u11-g4-q5": "他觉得它不如《音乐之声》好看。",
+
+  // Unit 12
+  "u12-g1-q1": "第一届古代奥运会是在奥林匹亚举办的。",
+  "u12-g1-q2": "公元前 776 年。",
+  "u12-g1-q3": "所有参赛者都是土生土长的希腊人。",
+  "u12-g1-q4": "1896 年。",
+  "u12-g1-q5": "他在网站上预订门票并通过抽签获得。",
+  "u12-g2-q1": "1928 年 5 月（注：原 PDF 下划线所标答案）。",
+  "u12-g2-q2": "在乌拉圭。",
+  "u12-g2-q3": "所有比赛都在同一个体育场举行。",
+  "u12-g2-q4": "阿根廷 2 比 1 乌拉圭。",
+  "u12-g2-q5": "比赛上下半场应使用不同的球（注：原 PDF 下划线所标答案）。",
+  "u12-sc1-q1": "琳达服用阿司匹林时应该小心。",
+  "u12-sc2-q1": "这位女士正在节食。",
+  "u12-sc3-q1": "买自行车头盔前应该先试一下是否合身。",
+  "u12-sc4-q1": "为了获得竞争优势，许多运动员求助于违禁药物。",
+  "u12-sc5-q1": "这位男士应该坚持正在做的事情。",
+  "u12-g4-q1": "它不允许女性参加比赛。",
+  "u12-g4-q2": "它是由现代奥运会的创始人撰写的。",
+  "u12-g4-q3": "在第 7 届奥运会上。",
+  "u12-g4-q4": "它在一座又一座主办城市之间传承。",
+  "u12-g4-q5": "国际奥委会在比利时举办奥运会时收到了这面旗作为礼物。"
+};
+
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "listening_quiz_state_v1";
+  const LABELS = ["A", "B", "C", "D"];
+
+  // Map groupId -> group object, questionId -> question object
+  const groupMap = new Map();
+  const questionMap = new Map();
+  QUIZ_DATA.forEach((g) => {
+    groupMap.set(g.id, g);
+    g.questions.forEach((q) => questionMap.set(q.id, q));
+  });
+
+  // In-memory redo answers while practicing in "wrong" mode
+  let wrongAttempts = {};
+
+  // Build unit metadata
+  const unitsMeta = [];
+  const seenUnits = new Set();
+  QUIZ_DATA.forEach((g) => {
+    if (!seenUnits.has(g.unit)) {
+      seenUnits.add(g.unit);
+      unitsMeta.push({ unit: g.unit, title: g.unitTitle });
+    }
+  });
+
+  // Default state
+  function createDefaultState() {
+    return {
+      mode: "sequential", // "sequential" | "random" | "wrong"
+      unitFilter: "all",  // "all" | "1".."12"
+      memorize: false,
+      darkMode: false,
+      answers: {},        // { [questionId]: optionIndex }
+      wrongBook: {},      // { [questionId]: { count: number, lastAt: number } }
+      randomOrder: shuffleIds(QUIZ_DATA.map((g) => g.id)),
+      currentGroupId: QUIZ_DATA[0].id
+    };
+  }
+
+  function shuffleIds(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const base = createDefaultState();
+      const validIds = new Set(QUIZ_DATA.map((g) => g.id));
+      const cleanRandom = Array.isArray(parsed.randomOrder)
+        ? parsed.randomOrder.filter((id) => validIds.has(id))
+        : [];
+      // Append any missing IDs
+      QUIZ_DATA.forEach((g) => {
+        if (!cleanRandom.includes(g.id)) cleanRandom.push(g.id);
+      });
+
+      const answers = parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {};
+      let wrongBook = {};
+      if (parsed.wrongBook && typeof parsed.wrongBook === "object") {
+        Object.keys(parsed.wrongBook).forEach((qId) => {
+          if (questionMap.has(qId) && parsed.wrongBook[qId]) {
+            wrongBook[qId] = {
+              count: Number(parsed.wrongBook[qId].count) || 1,
+              lastAt: Number(parsed.wrongBook[qId].lastAt) || Date.now()
+            };
+          }
+        });
+      } else {
+        // Migrate any existing wrong answers into wrongBook on first load
+        Object.keys(answers).forEach((qId) => {
+          const q = questionMap.get(qId);
+          if (q && answers[qId] !== q.answer) {
+            wrongBook[qId] = { count: 1, lastAt: Date.now() };
+          }
+        });
+      }
+
+      const mode = ["sequential", "random", "wrong"].includes(parsed.mode)
+        ? parsed.mode
+        : "sequential";
+
+      return {
+        mode,
+        unitFilter: parsed.unitFilter ? String(parsed.unitFilter) : "all",
+        memorize: Boolean(parsed.memorize),
+        darkMode: Boolean(parsed.darkMode),
+        answers,
+        wrongBook,
+        randomOrder: cleanRandom,
+        currentGroupId: validIds.has(parsed.currentGroupId) ? parsed.currentGroupId : base.currentGroupId
+      };
+    } catch {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  let state = loadState();
+
+  // DOM Elements
+  const el = {
+    bankSummary: document.getElementById("bankSummary"),
+    modeSeqBtn: document.getElementById("modeSeqBtn"),
+    modeRandBtn: document.getElementById("modeRandBtn"),
+    modeWrongBtn: document.getElementById("modeWrongBtn"),
+    wrongBadge: document.getElementById("wrongBadge"),
+    reshuffleBtn: document.getElementById("reshuffleBtn"),
+    unitFilter: document.getElementById("unitFilter"),
+    memorizeToggle: document.getElementById("memorizeToggle"),
+    themeToggleBtn: document.getElementById("themeToggleBtn"),
+    resetBtn: document.getElementById("resetBtn"),
+
+    statGroupsDone: document.getElementById("statGroupsDone"),
+    statGroupsTotal: document.getElementById("statGroupsTotal"),
+    statQDone: document.getElementById("statQDone"),
+    statQTotal: document.getElementById("statQTotal"),
+    statCorrect: document.getElementById("statCorrect"),
+    statWrong: document.getElementById("statWrong"),
+    statAccuracy: document.getElementById("statAccuracy"),
+    statPct: document.getElementById("statPct"),
+    progressFill: document.getElementById("progressFill"),
+
+    wrongBar: document.getElementById("wrongBar"),
+    wrongBarInfo: document.getElementById("wrongBarInfo"),
+    removeMasteredBtn: document.getElementById("removeMasteredBtn"),
+    redoAllWrongBtn: document.getElementById("redoAllWrongBtn"),
+    clearWrongBtn: document.getElementById("clearWrongBtn"),
+
+    emptyState: document.getElementById("emptyState"),
+    emptyTitle: document.getElementById("emptyTitle"),
+    emptyDesc: document.getElementById("emptyDesc"),
+    emptyActionBtn: document.getElementById("emptyActionBtn"),
+
+    groupHeaderCard: document.getElementById("groupHeaderCard"),
+    currentUnitBadge: document.getElementById("currentUnitBadge"),
+    currentTypeBadge: document.getElementById("currentTypeBadge"),
+    currentCountBadge: document.getElementById("currentCountBadge"),
+    groupPosition: document.getElementById("groupPosition"),
+    currentGroupTitle: document.getElementById("currentGroupTitle"),
+    currentUnitTitle: document.getElementById("currentUnitTitle"),
+    questionsList: document.getElementById("questionsList"),
+    stageFooter: document.getElementById("stageFooter"),
+
+    prevGroupBtn: document.getElementById("prevGroupBtn"),
+    nextGroupBtn: document.getElementById("nextGroupBtn"),
+    groupStatusText: document.getElementById("groupStatusText"),
+    clearGroupBtn: document.getElementById("clearGroupBtn"),
+
+    sidebarOrderTag: document.getElementById("sidebarOrderTag"),
+    groupNav: document.getElementById("groupNav"),
+
+    resetModal: document.getElementById("resetModal"),
+    resetWrongCheck: document.getElementById("resetWrongCheck"),
+    cancelResetBtn: document.getElementById("cancelResetBtn"),
+    confirmResetBtn: document.getElementById("confirmResetBtn"),
+
+    clearWrongModal: document.getElementById("clearWrongModal"),
+    cancelClearWrongBtn: document.getElementById("cancelClearWrongBtn"),
+    confirmClearWrongBtn: document.getElementById("confirmClearWrongBtn")
+  };
+
+  // Populate bank summary & unit filter
+  const totalBankQuestions = QUIZ_DATA.reduce((sum, g) => sum + g.questions.length, 0);
+  el.bankSummary.textContent = `${unitsMeta.length} 单元 · ${QUIZ_DATA.length} 组 · ${totalBankQuestions} 题`;
+
+  unitsMeta.forEach((u) => {
+    const opt = document.createElement("option");
+    opt.value = String(u.unit);
+    opt.textContent = u.title;
+    el.unitFilter.appendChild(opt);
+  });
+
+  function getAnswerStore() {
+    return state.mode === "wrong" ? wrongAttempts : state.answers;
+  }
+
+  function getTotalWrongCount() {
+    return Object.keys(state.wrongBook).length;
+  }
+
+  function getMasteredWrongIds() {
+    return Object.keys(state.wrongBook).filter((qId) => {
+      const q = questionMap.get(qId);
+      return q && Object.prototype.hasOwnProperty.call(wrongAttempts, qId) && wrongAttempts[qId] === q.answer;
+    });
+  }
+
+  function recordWrong(qId, shouldPulse) {
+    const prev = state.wrongBook[qId];
+    state.wrongBook[qId] = {
+      count: prev ? prev.count + 1 : 1,
+      lastAt: Date.now()
+    };
+    if (shouldPulse) {
+      el.wrongBadge.classList.remove("pulse");
+      void el.wrongBadge.offsetWidth;
+      el.wrongBadge.classList.add("pulse");
+    }
+  }
+
+  // Compute active ordered list of groups
+  function getActiveGroups() {
+    if (state.mode === "wrong") {
+      const unitNum = state.unitFilter === "all" ? null : Number(state.unitFilter);
+      const result = [];
+      QUIZ_DATA.forEach((g) => {
+        if (unitNum !== null && g.unit !== unitNum) return;
+        const wrongQs = g.questions.filter((q) =>
+          Object.prototype.hasOwnProperty.call(state.wrongBook, q.id)
+        );
+        if (wrongQs.length > 0) {
+          result.push({
+            id: g.id,
+            unit: g.unit,
+            unitTitle: g.unitTitle,
+            type: g.type,
+            title: g.title,
+            questions: wrongQs
+          });
+        }
+      });
+      return result;
+    }
+
+    const orderedIds =
+      state.mode === "random"
+        ? state.randomOrder
+        : QUIZ_DATA.map((g) => g.id);
+
+    const groups = orderedIds.map((id) => groupMap.get(id)).filter(Boolean);
+    if (state.unitFilter === "all") return groups;
+    const unitNum = Number(state.unitFilter);
+    return groups.filter((g) => g.unit === unitNum);
+  }
+
+  function ensureValidCurrentGroup(activeGroups) {
+    if (!activeGroups.length) return null;
+    const found = activeGroups.find((g) => g.id === state.currentGroupId);
+    if (found) return found;
+    state.currentGroupId = activeGroups[0].id;
+    saveState();
+    return activeGroups[0];
+  }
+
+  function getGroupStatus(group) {
+    const store = getAnswerStore();
+    const total = group.questions.length;
+    let answered = 0;
+    let correct = 0;
+    let wrong = 0;
+
+    group.questions.forEach((q) => {
+      if (Object.prototype.hasOwnProperty.call(store, q.id)) {
+        answered++;
+        if (store[q.id] === q.answer) {
+          correct++;
+        } else {
+          wrong++;
+        }
+      }
+    });
+
+    if (answered === 0) return { code: "idle", answered, correct, wrong, total };
+    if (answered < total) return { code: "partial", answered, correct, wrong, total };
+    if (wrong === 0) return { code: "ok", answered, correct, wrong, total };
+    return { code: "err", answered, correct, wrong, total };
+  }
+
+  function applyTheme() {
+    if (state.darkMode) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      el.themeToggleBtn.textContent = "☀️ 日间";
+      el.themeToggleBtn.setAttribute("aria-pressed", "true");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      el.themeToggleBtn.textContent = "🌙 夜间";
+      el.themeToggleBtn.setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function renderControls() {
+    const wrongTotal = getTotalWrongCount();
+    el.modeSeqBtn.classList.toggle("active", state.mode === "sequential");
+    el.modeRandBtn.classList.toggle("active", state.mode === "random");
+    el.modeWrongBtn.classList.toggle("active", state.mode === "wrong");
+    el.wrongBadge.textContent = String(wrongTotal);
+    el.wrongBadge.classList.toggle("hidden", wrongTotal === 0);
+
+    el.reshuffleBtn.classList.toggle("hidden", state.mode !== "random");
+    el.unitFilter.value = state.unitFilter;
+    el.memorizeToggle.checked = state.memorize;
+    if (state.mode === "random") {
+      el.sidebarOrderTag.textContent = "随机对话序";
+    } else if (state.mode === "wrong") {
+      el.sidebarOrderTag.textContent = "错题集";
+    } else {
+      el.sidebarOrderTag.textContent = "顺序对话序";
+    }
+    applyTheme();
+  }
+
+  function renderProgress(activeGroups) {
+    let groupsDone = 0;
+    let qTotal = 0;
+    let qDone = 0;
+    let correct = 0;
+    let wrong = 0;
+
+    activeGroups.forEach((g) => {
+      const s = getGroupStatus(g);
+      qTotal += s.total;
+      qDone += s.answered;
+      correct += s.correct;
+      wrong += s.wrong;
+      if (s.answered === s.total && s.total > 0) groupsDone++;
+    });
+
+    const pct = qTotal > 0 ? Math.round((qDone / qTotal) * 100) : 0;
+    const acc = qDone > 0 ? `${Math.round((correct / qDone) * 100)}%` : "--";
+
+    el.statGroupsDone.textContent = String(groupsDone);
+    el.statGroupsTotal.textContent = String(activeGroups.length);
+    el.statQDone.textContent = String(qDone);
+    el.statQTotal.textContent = String(qTotal);
+    el.statCorrect.textContent = String(correct);
+    el.statWrong.textContent = String(wrong);
+    el.statAccuracy.textContent = acc;
+    el.statPct.textContent = `${pct}%`;
+    el.progressFill.style.width = `${pct}%`;
+  }
+
+  function renderStage(activeGroups, currentGroup) {
+    const isWrongMode = state.mode === "wrong";
+    const totalWrong = getTotalWrongCount();
+
+    if (isWrongMode) {
+      el.wrongBar.classList.remove("hidden");
+      const masteredCount = getMasteredWrongIds().length;
+      el.wrongBarInfo.innerHTML =
+        `错题集共 <strong>${totalWrong}</strong> 题` +
+        (masteredCount > 0 ? ` · 本轮已答对 <strong>${masteredCount}</strong> 题` : "");
+      el.removeMasteredBtn.disabled = masteredCount === 0;
+      el.redoAllWrongBtn.disabled = totalWrong === 0;
+      el.clearWrongBtn.disabled = totalWrong === 0;
+    } else {
+      el.wrongBar.classList.add("hidden");
+    }
+
+    if (!currentGroup) {
+      el.groupHeaderCard.classList.add("hidden");
+      el.questionsList.classList.add("hidden");
+      el.stageFooter.classList.add("hidden");
+      el.emptyState.classList.remove("hidden");
+
+      if (isWrongMode && totalWrong > 0 && state.unitFilter !== "all") {
+        el.emptyTitle.textContent = "当前单元暂无错题";
+        el.emptyDesc.textContent = `全部单元共有 ${totalWrong} 道错题，可以切换查看全部错题。`;
+        el.emptyActionBtn.textContent = "查看全部错题";
+      } else {
+        el.emptyTitle.textContent = "暂无错题";
+        el.emptyDesc.textContent = "在顺序刷题或随机刷题中做错的题目会实时收录到这里，随时可以回来重做。";
+        el.emptyActionBtn.textContent = "返回顺序刷题";
+      }
+      return;
+    }
+
+    el.emptyState.classList.add("hidden");
+    el.groupHeaderCard.classList.remove("hidden");
+    el.questionsList.classList.remove("hidden");
+    el.stageFooter.classList.remove("hidden");
+
+    const store = getAnswerStore();
+    const idx = activeGroups.findIndex((g) => g.id === currentGroup.id);
+
+    el.currentUnitBadge.textContent = `Unit ${currentGroup.unit}`;
+    el.currentTypeBadge.textContent = currentGroup.type;
+    el.currentCountBadge.textContent = isWrongMode
+      ? `本组错题 ${currentGroup.questions.length} 题`
+      : `共 ${currentGroup.questions.length} 题`;
+    el.groupPosition.textContent = `第 ${idx + 1} / ${activeGroups.length} 组`;
+    el.currentGroupTitle.textContent = currentGroup.title;
+    el.currentUnitTitle.textContent = currentGroup.unitTitle;
+
+    // Render questions stacked together in this conversation group
+    el.questionsList.innerHTML = "";
+    currentGroup.questions.forEach((q, qIdx) => {
+      const hasAnswer = Object.prototype.hasOwnProperty.call(store, q.id);
+      const userChoice = hasAnswer ? store[q.id] : null;
+      const isRight = hasAnswer && userChoice === q.answer;
+      const revealCorrect = state.memorize || hasAnswer;
+      const wrongMeta = state.wrongBook[q.id];
+
+      const card = document.createElement("article");
+      card.className = "q-card";
+      if (hasAnswer) {
+        card.classList.add(isRight ? "state-correct" : "state-wrong");
+      } else if (state.memorize) {
+        card.classList.add("state-correct");
+      }
+
+      const head = document.createElement("div");
+      head.className = "q-head";
+
+      const titleWrap = document.createElement("div");
+      titleWrap.className = "q-title-wrap";
+
+      const num = document.createElement("span");
+      num.className = "q-num";
+      num.textContent = String(qIdx + 1);
+
+      const qText = document.createElement("p");
+      qText.className = "q-text";
+      qText.textContent = q.text;
+
+      titleWrap.appendChild(num);
+      titleWrap.appendChild(qText);
+      head.appendChild(titleWrap);
+
+      const metaActions = document.createElement("div");
+      metaActions.className = "q-meta-actions";
+
+      if (hasAnswer) {
+        const tag = document.createElement("span");
+        tag.className = `q-result-tag ${isRight ? "ok" : "err"}`;
+        tag.textContent = isRight ? "✓ 正确" : `✕ 答案 ${LABELS[q.answer]}`;
+        metaActions.appendChild(tag);
+      } else if (state.memorize) {
+        const tag = document.createElement("span");
+        tag.className = "q-result-tag mem";
+        tag.textContent = `答案 ${LABELS[q.answer]}`;
+        metaActions.appendChild(tag);
+      }
+
+      if (isWrongMode && wrongMeta) {
+        const countPill = document.createElement("span");
+        countPill.className = "q-wrong-count";
+        countPill.textContent = `累计错 ${wrongMeta.count} 次`;
+        metaActions.appendChild(countPill);
+
+        const inlineBtns = document.createElement("div");
+        inlineBtns.className = "q-inline-btns";
+
+        if (hasAnswer && !isRight) {
+          const retryBtn = document.createElement("button");
+          retryBtn.type = "button";
+          retryBtn.className = "btn btn-sm btn-subtle";
+          retryBtn.textContent = "重做本题";
+          retryBtn.addEventListener("click", () => {
+            delete wrongAttempts[q.id];
+            renderAll(false);
+          });
+          inlineBtns.appendChild(retryBtn);
+        }
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = isRight ? "btn btn-sm btn-ok-soft" : "btn btn-sm btn-link";
+        removeBtn.textContent = "移出错题集";
+        removeBtn.addEventListener("click", () => {
+          delete state.wrongBook[q.id];
+          delete wrongAttempts[q.id];
+          saveState();
+          renderAll(false);
+        });
+        inlineBtns.appendChild(removeBtn);
+
+        metaActions.appendChild(inlineBtns);
+      }
+
+      if (metaActions.childNodes.length > 0) {
+        head.appendChild(metaActions);
+      }
+
+      card.appendChild(head);
+
+      const optList = document.createElement("div");
+      optList.className = "options-list";
+
+      q.options.forEach((optTextStr, optIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+
+        const isCorrectOpt = optIdx === q.answer;
+        const isUserOpt = hasAnswer && optIdx === userChoice;
+
+        if (revealCorrect) {
+          if (isCorrectOpt) {
+            btn.classList.add("is-correct");
+          } else if (isUserOpt && !isCorrectOpt) {
+            btn.classList.add("is-wrong");
+          } else {
+            btn.classList.add("is-dimmed");
+          }
+        }
+
+        if (hasAnswer || state.memorize) {
+          btn.classList.add("is-locked");
+        }
+
+        const key = document.createElement("span");
+        key.className = "opt-key";
+        key.textContent = LABELS[optIdx];
+
+        const text = document.createElement("span");
+        text.className = "opt-text";
+        const en = document.createElement("span");
+        en.textContent = optTextStr;
+        text.appendChild(en);
+        if (revealCorrect && isCorrectOpt && ANSWER_ZH[q.id]) {
+          const zh = document.createElement("span");
+          zh.className = "opt-zh";
+          zh.textContent = ANSWER_ZH[q.id];
+          text.appendChild(zh);
+        }
+
+        btn.appendChild(key);
+        btn.appendChild(text);
+
+        if (revealCorrect && isCorrectOpt) {
+          const mark = document.createElement("span");
+          mark.className = "opt-mark";
+          mark.textContent = "✓";
+          btn.appendChild(mark);
+        } else if (isUserOpt && !isCorrectOpt) {
+          const mark = document.createElement("span");
+          mark.className = "opt-mark";
+          mark.textContent = "✕";
+          btn.appendChild(mark);
+        }
+
+        btn.addEventListener("click", () => {
+          if (hasAnswer || state.memorize) return;
+          store[q.id] = optIdx;
+          if (optIdx !== q.answer) {
+            recordWrong(q.id, !isWrongMode);
+          }
+          if (!isWrongMode || optIdx !== q.answer) {
+            saveState();
+          }
+          renderAll(false);
+        });
+
+        optList.appendChild(btn);
+      });
+
+      card.appendChild(optList);
+      el.questionsList.appendChild(card);
+    });
+
+    // Footer status & buttons
+    const gs = getGroupStatus(currentGroup);
+    if (gs.answered === 0) {
+      el.groupStatusText.textContent = state.memorize
+        ? "背题模式：已直接标出正确答案"
+        : isWrongMode
+          ? "错题重做：请选择答案"
+          : "本组尚未作答";
+      el.clearGroupBtn.classList.add("hidden");
+    } else if (gs.answered < gs.total) {
+      el.groupStatusText.textContent = `本组已完成 ${gs.answered}/${gs.total} 题（对 ${gs.correct} 错 ${gs.wrong}）`;
+      el.clearGroupBtn.classList.remove("hidden");
+    } else {
+      el.groupStatusText.textContent = `本组已完成（对 ${gs.correct} / ${gs.total}）`;
+      el.clearGroupBtn.classList.remove("hidden");
+    }
+
+    el.prevGroupBtn.disabled = idx <= 0;
+    el.nextGroupBtn.disabled = idx >= activeGroups.length - 1;
+    el.nextGroupBtn.textContent = idx >= activeGroups.length - 1 ? "已是最后一组" : "下一组 →";
+  }
+
+  function renderSidebar(activeGroups, currentGroup) {
+    el.groupNav.innerHTML = "";
+
+    if (state.mode === "random") {
+      // In random mode, display tiles sequentially by their shuffled position
+      const block = document.createElement("div");
+      block.className = "nav-unit-block";
+
+      const head = document.createElement("div");
+      head.className = "nav-unit-head";
+      const doneCount = activeGroups.filter((g) => {
+        const s = getGroupStatus(g);
+        return s.answered === s.total;
+      }).length;
+      head.innerHTML = `<span>随机对话列表</span><span class="nav-unit-count">${doneCount}/${activeGroups.length}</span>`;
+      block.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.className = "nav-grid";
+
+      activeGroups.forEach((g, idx) => {
+        const gs = getGroupStatus(g);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `nav-tile status-${gs.code}`;
+        if (currentGroup && g.id === currentGroup.id) tile.classList.add("is-current");
+        tile.textContent = String(idx + 1);
+        tile.title = `第 ${idx + 1} 组 · Unit ${g.unit} · ${g.title}（${g.questions.length}题）`;
+        tile.addEventListener("click", () => jumpToGroup(g.id));
+        grid.appendChild(tile);
+      });
+
+      block.appendChild(grid);
+      el.groupNav.appendChild(block);
+      return;
+    }
+
+    // In sequential mode, group tiles neatly by Unit
+    const byUnit = new Map();
+    activeGroups.forEach((g, globalIdx) => {
+      if (!byUnit.has(g.unit)) byUnit.set(g.unit, []);
+      byUnit.get(g.unit).push({ group: g, globalIdx });
+    });
+
+    byUnit.forEach((items, unitNum) => {
+      const block = document.createElement("div");
+      block.className = "nav-unit-block";
+
+      const doneCount = items.filter(({ group }) => {
+        const s = getGroupStatus(group);
+        return s.answered === s.total;
+      }).length;
+
+      const head = document.createElement("div");
+      head.className = "nav-unit-head";
+      head.innerHTML = `<span>Unit ${unitNum}</span><span class="nav-unit-count">${doneCount}/${items.length}</span>`;
+      block.appendChild(head);
+
+      const grid = document.createElement("div");
+      grid.className = "nav-grid";
+
+      items.forEach(({ group, globalIdx }, localIdx) => {
+        const gs = getGroupStatus(group);
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = `nav-tile status-${gs.code}`;
+        if (currentGroup && group.id === currentGroup.id) tile.classList.add("is-current");
+        tile.textContent = String(localIdx + 1);
+        tile.title = `Unit ${group.unit} · ${group.title}（${group.questions.length}题，总第${globalIdx + 1}组）`;
+        tile.addEventListener("click", () => jumpToGroup(group.id));
+        grid.appendChild(tile);
+      });
+
+      block.appendChild(grid);
+      el.groupNav.appendChild(block);
+    });
+  }
+
+  function jumpToGroup(groupId) {
+    state.currentGroupId = groupId;
+    saveState();
+    renderAll(true);
+  }
+
+  function renderAll(scrollTop = false) {
+    const activeGroups = getActiveGroups();
+    const currentGroup = ensureValidCurrentGroup(activeGroups);
+    renderControls();
+    renderProgress(activeGroups);
+    renderStage(activeGroups, currentGroup);
+    renderSidebar(activeGroups, currentGroup);
+
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  // Event bindings
+  el.modeSeqBtn.addEventListener("click", () => {
+    if (state.mode === "sequential") return;
+    state.mode = "sequential";
+    saveState();
+    renderAll(true);
+  });
+
+  el.modeRandBtn.addEventListener("click", () => {
+    if (state.mode === "random") return;
+    state.mode = "random";
+    if (!state.randomOrder || state.randomOrder.length !== QUIZ_DATA.length) {
+      state.randomOrder = shuffleIds(QUIZ_DATA.map((g) => g.id));
+    }
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    saveState();
+    renderAll(true);
+  });
+
+  el.modeWrongBtn.addEventListener("click", () => {
+    if (state.mode === "wrong") return;
+    state.mode = "wrong";
+    wrongAttempts = {};
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    saveState();
+    renderAll(true);
+  });
+
+  el.emptyActionBtn.addEventListener("click", () => {
+    if (state.mode === "wrong" && getTotalWrongCount() > 0 && state.unitFilter !== "all") {
+      state.unitFilter = "all";
+    } else {
+      state.mode = "sequential";
+    }
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    saveState();
+    renderAll(true);
+  });
+
+  el.removeMasteredBtn.addEventListener("click", () => {
+    const mastered = getMasteredWrongIds();
+    mastered.forEach((qId) => {
+      delete state.wrongBook[qId];
+      delete wrongAttempts[qId];
+    });
+    saveState();
+    renderAll(true);
+  });
+
+  el.redoAllWrongBtn.addEventListener("click", () => {
+    wrongAttempts = {};
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    renderAll(true);
+  });
+
+  el.clearWrongBtn.addEventListener("click", () => {
+    el.clearWrongModal.classList.remove("hidden");
+  });
+
+  el.cancelClearWrongBtn.addEventListener("click", () => {
+    el.clearWrongModal.classList.add("hidden");
+  });
+
+  el.clearWrongModal.addEventListener("click", (e) => {
+    if (e.target === el.clearWrongModal) el.clearWrongModal.classList.add("hidden");
+  });
+
+  el.confirmClearWrongBtn.addEventListener("click", () => {
+    state.wrongBook = {};
+    wrongAttempts = {};
+    saveState();
+    el.clearWrongModal.classList.add("hidden");
+    renderAll(true);
+  });
+
+  el.reshuffleBtn.addEventListener("click", () => {
+    state.randomOrder = shuffleIds(QUIZ_DATA.map((g) => g.id));
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    saveState();
+    renderAll(true);
+  });
+
+  el.unitFilter.addEventListener("change", () => {
+    state.unitFilter = el.unitFilter.value;
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    saveState();
+    renderAll(true);
+  });
+
+  el.memorizeToggle.addEventListener("change", () => {
+    state.memorize = el.memorizeToggle.checked;
+    saveState();
+    renderAll(false);
+  });
+
+  el.themeToggleBtn.addEventListener("click", () => {
+    state.darkMode = !state.darkMode;
+    saveState();
+    applyTheme();
+  });
+
+  el.prevGroupBtn.addEventListener("click", () => {
+    const activeGroups = getActiveGroups();
+    const idx = activeGroups.findIndex((g) => g.id === state.currentGroupId);
+    if (idx > 0) jumpToGroup(activeGroups[idx - 1].id);
+  });
+
+  el.nextGroupBtn.addEventListener("click", () => {
+    const activeGroups = getActiveGroups();
+    const idx = activeGroups.findIndex((g) => g.id === state.currentGroupId);
+    if (idx >= 0 && idx < activeGroups.length - 1) {
+      jumpToGroup(activeGroups[idx + 1].id);
+    }
+  });
+
+  el.clearGroupBtn.addEventListener("click", () => {
+    const activeGroups = getActiveGroups();
+    const g = activeGroups.find((item) => item.id === state.currentGroupId);
+    if (!g) return;
+    const store = getAnswerStore();
+    g.questions.forEach((q) => {
+      delete store[q.id];
+    });
+    if (state.mode !== "wrong") saveState();
+    renderAll(false);
+  });
+
+  // Reset modal
+  el.resetBtn.addEventListener("click", () => {
+    el.resetWrongCheck.checked = false;
+    el.resetModal.classList.remove("hidden");
+  });
+
+  el.cancelResetBtn.addEventListener("click", () => {
+    el.resetModal.classList.add("hidden");
+  });
+
+  el.resetModal.addEventListener("click", (e) => {
+    if (e.target === el.resetModal) el.resetModal.classList.add("hidden");
+  });
+
+  el.confirmResetBtn.addEventListener("click", () => {
+    state.answers = {};
+    if (el.resetWrongCheck.checked) {
+      state.wrongBook = {};
+      wrongAttempts = {};
+    }
+    const activeGroups = getActiveGroups();
+    if (activeGroups.length) state.currentGroupId = activeGroups[0].id;
+    saveState();
+    el.resetModal.classList.add("hidden");
+    renderAll(true);
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (!el.resetModal.classList.contains("hidden")) {
+      if (e.key === "Escape") el.resetModal.classList.add("hidden");
+      return;
+    }
+    if (!el.clearWrongModal.classList.contains("hidden")) {
+      if (e.key === "Escape") el.clearWrongModal.classList.add("hidden");
+      return;
+    }
+    const tag = (e.target && e.target.tagName) || "";
+    if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA") return;
+
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      el.prevGroupBtn.click();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      el.nextGroupBtn.click();
+    }
+  });
+
+  // Initial render
+  renderAll(false);
+})();
+
+</script>
+</body>
+</html>
